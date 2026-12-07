@@ -1,0 +1,14 @@
+{
+  // Le enseña a VS Code las reglas de Wrangler para detectar errores
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Nombre de tu proyecto en Cloudflare (sin espacios ni mayúsculas)
+  "name": "catalogo-digital",
+  // Congela las reglas actuales de Cloudflare para que no fallen en el futuro
+  "compatibility_date": "2026-12-06",
+  "assets": {
+    // Carpeta donde vivirán tus archivos web (HTML, CSS, imágenes)
+    "directory": "./public",
+    // Si alguien entra a una ruta que no existe, muestra public/404.html
+    "not_found_handling": "404-page"
+  }
+}
