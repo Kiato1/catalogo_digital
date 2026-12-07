@@ -1,15 +1,16 @@
 {
   "name": "catalogo_digital",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Plataforma estática de catálogos digitales para pequeños negocios",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "validate": "node scripts/validate.mjs",
+    "build": "npm run validate && node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "devDependencies": {
     "wrangler": "^4.171.0"
   }

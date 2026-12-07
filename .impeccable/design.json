@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T10:37:00Z",
+  "title": "Design System: Catálogo Digital — Vitrina Lookbook Urbano",
+  "extensions": {
+    "colorMeta": {
+      "whatsapp-emerald": {
+        "role": "primary",
+        "displayName": "WhatsApp Emerald",
+        "canonical": "#0E6B47",
+        "tonalRamp": ["#042418", "#073926", "#0A5337", "#0E6B47", "#238B63", "#4CAE88", "#8ED0B7", "#D4F0E5"]
+      },
+      "vermilion-drop": {
+        "role": "secondary",
+        "displayName": "Vermilion Drop",
+        "canonical": "#D9381E",
+        "tonalRamp": ["#4A1108", "#7E1D0D", "#B32812", "#D9381E", "#E65E46", "#F08977", "#F8BBB0", "#FDE5E0"]
+      },
+      "vermilion-ink": {
+        "role": "secondary",
+        "displayName": "Vermilion Ink",
+        "canonical": "#B32812",
+        "tonalRamp": ["#420D05", "#6B1709", "#8F1F0D", "#B32812", "#D9381E", "#E86954", "#F4A496", "#FBE1DC"]
+      },
+      "espresso-ink": {
+        "role": "primary",
+        "displayName": "Espresso Ink",
+        "canonical": "#171614",
+        "tonalRamp": ["#0D0C0B", "#171614", "#2B2926", "#423F3B", "#5E5A54", "#8A847C", "#BDB8B0", "#EBE8E2"]
+      },
+      "alabaster-ground": {
+        "role": "neutral",
+        "displayName": "Alabaster Ground",
+        "canonical": "#F3F2EE",
+        "tonalRamp": ["#3B3934", "#57534E", "#7C776F", "#A6A096", "#CFCAC0", "#E7E4DC", "#F3F2EE", "#FAF9F6"]
+      },
+      "mineral-surface": {
+        "role": "neutral",
+        "displayName": "Mineral Surface",
+        "canonical": "#E7E4DC",
+        "tonalRamp": ["#35322C", "#524D45", "#767065", "#9F988B", "#C6C0B4", "#DBD6CC", "#E7E4DC", "#F6F4EF"]
+      },
+      "paper-elevated": {
+        "role": "neutral",
+        "displayName": "Paper Elevated",
+        "canonical": "#FAF9F6",
+        "tonalRamp": ["#3E3D39", "#5B5853", "#817D75", "#ABA69E", "#D3CFC7", "#EAE7E1", "#F4F2EE", "#FAF9F6"]
+      },
+      "stone-muted": {
+        "role": "neutral",
+        "displayName": "Stone Muted",
+        "canonical": "#57534E",
+        "tonalRamp": ["#1C1A18", "#302D2A", "#44403C", "#57534E", "#78736D", "#9E9992", "#C9C4BC", "#ECE9E2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (Bricolage Grotesque)", "purpose": "Título protagonista del drop destacado." },
+      "headline": { "displayName": "Headline (Bricolage Grotesque)", "purpose": "Encabezados de sección y modal de inspección." },
+      "title": { "displayName": "Title (Bricolage Grotesque)", "purpose": "Títulos de producto en tarjetas y marca." },
+      "body": { "displayName": "Body (Manrope)", "purpose": "Descripciones del negocio, productos y acciones." },
+      "label": { "displayName": "Specs & Labels (JetBrains Mono)", "purpose": "SKUs, categorías, sellos y precios tabulares." }
+    },
+    "shadows": [
+      { "name": "card-hover", "value": "0 12px 28px rgba(23, 22, 20, 0.08)", "purpose": "Elevación sutil al pasar sobre una tarjeta de producto." },
+      { "name": "modal-dialog", "value": "0 24px 60px rgba(23, 22, 20, 0.28)", "purpose": "Separación del diálogo nativo de inspección rápida sobre el backdrop." }
+    ],
+    "motion": [
+      { "name": "ease-editorial", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Transición editorial para revelado de tarjetas, hover de botones y flechas." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "720px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "WhatsApp Primary Button",
+      "kind": "button",
+      "refersTo": "button-whatsapp",
+      "description": "Acción principal de pedido por WhatsApp en verde esmeralda con flecha animada.",
+      "html": "<button class=\"ds-btn-whatsapp\" type=\"button\"><span>Pedir por WhatsApp</span><svg class=\"ds-btn-arrow\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10M9 4l4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-btn-whatsapp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 4px; border: 1px solid #0E6B47; background-color: #0E6B47; color: #FFFFFF; font-family: \"Manrope\", system-ui, sans-serif; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-whatsapp:hover { background-color: #0A5337; border-color: #0A5337; } .ds-btn-whatsapp .ds-btn-arrow { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-whatsapp:hover .ds-btn-arrow { transform: translateX(3px); } .ds-btn-whatsapp:focus-visible { outline: 2px solid #D9381E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ink Brand Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Botón compacto ligado al color de acento dinámico del negocio.",
+      "html": "<button class=\"ds-btn-ink\" type=\"button\">WhatsApp directo</button>",
+      "css": ".ds-btn-ink { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; border-radius: 4px; border: 1px solid var(--accent, #171614); background-color: var(--accent, #171614); color: var(--accent-text, #F3F2EE); font-family: \"Manrope\", system-ui, sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-ink:hover { opacity: 0.88; } .ds-btn-ink:focus-visible { outline: 2px solid #D9381E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Secondary Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Botón secundario de borde mineral para inspeccionar ficha o limpiar filtros.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">Ver ficha</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; border-radius: 4px; border: 1px solid rgba(23, 22, 20, 0.28); background-color: transparent; color: #171614; font-family: \"Manrope\", system-ui, sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-ghost:hover { background-color: #E7E4DC; border-color: #171614; } .ds-btn-ghost:focus-visible { outline: 2px solid #D9381E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Category Filter Tab",
+      "kind": "chip",
+      "refersTo": "filter-tab",
+      "description": "Pestaña editorial de categoría con indicador inferior en el color de acento.",
+      "html": "<button class=\"ds-filter-tab\" type=\"button\" aria-pressed=\"true\">Todos</button>",
+      "css": ".ds-filter-tab { min-height: 44px; padding: 10px 4px; background: none; border: 0; border-bottom: 2.5px solid transparent; font-family: \"Manrope\", system-ui, sans-serif; font-size: 0.92rem; font-weight: 600; color: #57534E; cursor: pointer; } .ds-filter-tab:hover { color: #171614; } .ds-filter-tab[aria-pressed=\"true\"] { color: #171614; border-bottom-color: var(--accent, #171614); } .ds-filter-tab:focus-visible { outline: 2px solid #D9381E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Buscador de productos con lupa SVG y borde mineral.",
+      "html": "<div class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"4.75\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M10.75 10.75L14 14\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Buscar producto o SKU...\"></div>",
+      "css": ".ds-search-wrap { position: relative; max-width: 340px; } .ds-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #57534E; pointer-events: none; } .ds-search-input { width: 100%; min-height: 44px; padding: 10px 14px 10px 38px; border: 1px solid rgba(23, 22, 20, 0.28); border-radius: 4px; background-color: #FAF9F6; color: #171614; font-family: \"Manrope\", system-ui, sans-serif; font-size: 0.92rem; } .ds-search-input:focus-visible { outline: 2px solid #D9381E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Lookbook Product Card",
+      "kind": "card",
+      "refersTo": "card-product",
+      "description": "Ficha editorial con marco 1:1, sello de oferta, título display, especificaciones mono y acciones.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-media\"><span class=\"ds-badge-sale\">OFERTA · -17%</span></div><div class=\"ds-card-body\"><h3 class=\"ds-card-title\">Jordan 13 Coca Cola</h3><p class=\"ds-card-meta\">TENIS · SKU J13-001</p><div class=\"ds-card-price\">RD$ 3,500</div></div></article>",
+      "css": ".ds-card { max-width: 320px; background-color: #FAF9F6; border: 1px solid rgba(23, 22, 20, 0.14); border-radius: 4px; overflow: hidden; transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-card:hover { border-color: rgba(23, 22, 20, 0.28); box-shadow: 0 12px 28px rgba(23, 22, 20, 0.08); } .ds-card-media { position: relative; height: 180px; background-color: #ECE9E1; border-bottom: 1px solid rgba(23, 22, 20, 0.14); } .ds-badge-sale { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 4px; background-color: #D9381E; color: #FFFFFF; font-family: \"JetBrains Mono\", monospace; font-size: 0.7rem; font-weight: 600; } .ds-card-body { padding: 18px; display: flex; flex-direction: column; gap: 6px; } .ds-card-title { margin: 0; font-family: \"Bricolage Grotesque\", sans-serif; font-size: 1.2rem; font-weight: 700; color: #171614; } .ds-card-meta { margin: 0; font-family: \"JetBrains Mono\", monospace; font-size: 0.73rem; color: #57534E; } .ds-card-price { padding-top: 10px; border-top: 1px solid rgba(23, 22, 20, 0.14); font-family: \"Bricolage Grotesque\", sans-serif; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #171614; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Vitrina Lookbook Urbano",
+    "overview": "Este sistema trata cada catálogo local como un lookbook editorial impreso sobre papel alabastro mate, donde la fotografía de producto, la tipografía arquitectónica y la claridad del precio justifican valor comercial desde el primer segundo. La densidad es equilibrada: abre con una pieza protagonista asimétrica que permite inspeccionar y pedir por WhatsApp sin desplazarse, seguida de un índice adhesivo de categorías y una cuadrícula uniforme de fichas técnicas.\n\nEl sistema rechaza tarjetas genéricas blancas sobre fondo gris frío, degradados decorativos, sombras de bloque sin desenfoque y tipografías del sistema para títulos. Toda superficie mantiene contraste legible para uso móvil diurno en República Dominicana y adapta el color de acento de cada comercio cliente mediante cálculo automático de contraste WCAG.",
+    "keyCharacteristics": [
+      "Papel alabastro mate y líneas divisorias arquitectónicas de `1px` en lugar de cajas flotantes con sombras pesadas.",
+      "Fotografía cuadrada sobre ciclorama piedra cálido homogéneo para mantener continuidad visual entre productos dispares.",
+      "Numerales tabulares monoespaciados en precios, SKUs y conteos de inventario para lectura financiera exacta.",
+      "Acción primaria de WhatsApp en verde esmeralda reservada exclusivamente para conversión y contacto comercial."
+    ],
+    "rules": [
+      {
+        "name": "The Two-Signal Rule",
+        "body": "El verde esmeralda (`#0E6B47`) señala únicamente salida a WhatsApp y el bermellón (`#D9381E` / `#B32812`) señala únicamente rebajas reales; ningún elemento decorativo usa esos dos tonos.",
+        "section": "colors"
+      },
+      {
+        "name": "The WCAG Accent Rule",
+        "body": "Cuando un negocio define `accent_color` en su JSON, el texto encima (`--accent-text`) se resuelve comparando contraste real WCAG entre `#171614` y `#F3F2EE` en lugar de usar un umbral fijo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Zero-Kicker Rule",
+        "body": "Ningún encabezado (`h1`, `h2`, `h3`) lleva etiquetas o kickers encima; los metadatos técnicos (categoría, SKU, disponibilidad) siempre aparecen debajo del título.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "En reposo ninguna tarjeta ni barra proyecta sombra; las líneas finas de `1px` y los cambios de plano definen los límites.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do mantener todos los objetivos táctiles interactivos (botones compactos, pestañas de categoría y cierre del diálogo) en `>= 44px` de alto y ancho.",
+      "Do alojar todas las tipografías `.woff2` e imágenes de producto localmente bajo `/assets/` manteniendo la política CSP en `'self'`.",
+      "Do formatear precios desde centavos enteros con `tabular-nums` y mostrar `·` como separador consistente en líneas de especificaciones (`TENIS · SKU J13-001 · DISPONIBLE AHORA`)."
+    ],
+    "donts": [
+      "Don't colocar etiquetas o kickers encima de `<h1>`, `<h2>` o `<h3>`.",
+      "Don't usar `#D9381E` como color de texto pequeño sobre fondos claros (usar `#B32812` para texto y `#D9381E` solo como relleno con texto blanco).",
+      "Don't usar sombras de bloque sin desenfoque ni bordes laterales de colores sobre cajas redondeadas."
+    ]
+  }
+}
