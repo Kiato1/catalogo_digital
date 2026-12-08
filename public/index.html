@@ -4,32 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Tienda — Catálogo Digital</title>
-    <meta name="description" content="Productos seleccionados con entrega rápida y pedido directo por WhatsApp.">
+    <meta name="description" content="Selección curada en calzado, fragancias, relojería y accesorios con entrega rápida y pedido directo por WhatsApp.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Mi Tienda — Catálogo Digital">
-    <meta property="og:description" content="Productos seleccionados con entrega rápida y pedido directo por WhatsApp.">
+    <meta property="og:description" content="Selección curada en calzado, fragancias, relojería y accesorios con entrega rápida y pedido directo por WhatsApp.">
     <meta property="og:image" content="/assets/img/mi-tienda/jordan-13-v1.jpg">
+    <meta property="og:url" content="/">
     <link rel="stylesheet" href="/assets/css/styles.css">
   </head>
   <body>
     <header class="site-header">
-      <div class="container header-inner">
-        <div class="brand-row">
-          <img id="business-logo" class="business-logo" src="/assets/img/placeholder.svg" alt="Logo del negocio" width="46" height="46" hidden>
-          <div id="business-initials" class="business-initials" aria-hidden="true">MT</div>
-          <div class="brand-text">
-            <div class="brand-title-line">
-              <h1 id="business-name">Mi Tienda</h1>
-              <span id="inventory-count" class="inventory-count"></span>
-            </div>
-            <p id="business-meta" class="business-meta">Santo Domingo Este, Rep. Dom. · Lun–Sáb 9:00 a.m. – 6:00 p.m.</p>
-            <p id="business-description" class="business-description">Productos seleccionados con entrega rápida y pedido directo por WhatsApp.</p>
+      <div class="masthead-bar">
+        <div class="container masthead-inner">
+          <a class="brand-lockup" href="#featured-drop">
+            <img id="business-logo" class="business-logo" src="/assets/img/placeholder.svg" alt="Logo del negocio" width="44" height="44" hidden>
+            <div id="business-initials" class="business-initials" aria-hidden="true">TD</div>
+            <h1 id="business-name" class="brand-name">Cargando catálogo...</h1>
+          </a>
+          <div class="header-actions">
+            <a id="business-whatsapp" class="btn btn-ink btn-compact" target="_blank" rel="noopener noreferrer" hidden>
+              <span>WhatsApp<span class="wa-label-desktop"> directo</span></span>
+              <svg class="btn-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
           </div>
         </div>
-        <div class="header-actions">
-          <a id="business-whatsapp" class="btn btn-ink btn-compact" href="https://wa.me/18090000000" target="_blank" rel="noopener noreferrer">
-            WhatsApp directo
-          </a>
+      </div>
+      <div id="store-bar" class="store-bar" hidden>
+        <div class="container store-bar-inner">
+          <p id="business-meta" class="business-meta" hidden></p>
+          <span id="inventory-count" class="inventory-count" hidden></span>
         </div>
       </div>
     </header>
@@ -38,7 +43,7 @@
       <section id="featured-drop" class="featured-drop" aria-label="Pieza destacada" hidden>
         <div class="container featured-layout">
           <div class="featured-media">
-            <img id="featured-image" class="featured-image" src="/assets/img/mi-tienda/jordan-13-v1.jpg" alt="Producto destacado" width="800" height="800">
+            <img id="featured-image" class="featured-image" src="/assets/img/mi-tienda/jordan-13-v1.jpg" alt="Mi Tienda — Catálogo Digital" width="800" height="800">
             <span id="featured-badge" class="featured-badge" hidden></span>
           </div>
           <div class="featured-copy">
@@ -95,6 +100,7 @@
         <section id="catalog-section" class="catalog-section" hidden>
           <div class="catalog-header">
             <h2 class="catalog-heading">Catálogo completo</h2>
+            <p id="business-description" class="business-description" hidden></p>
           </div>
           <div id="product-grid" class="product-grid" aria-label="Productos"></div>
         </section>
@@ -130,11 +136,11 @@
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <p id="footer-name" class="footer-title">Mi Tienda</p>
-          <p id="footer-meta" class="footer-meta">Santo Domingo Este, Rep. Dom. · Lun–Sáb 9:00 a.m. – 6:00 p.m.</p>
+          <p id="footer-name" class="footer-title">Catálogo Digital</p>
+          <p id="footer-meta" class="footer-meta"></p>
           <p id="footer-text" class="footer-note">Catálogo digital · Pedidos directos por WhatsApp</p>
         </div>
-        <a id="footer-whatsapp" class="btn btn-whatsapp btn-compact" href="https://wa.me/18090000000" target="_blank" rel="noopener noreferrer">
+        <a id="footer-whatsapp" class="btn btn-whatsapp btn-compact" target="_blank" rel="noopener noreferrer" hidden>
           Escribir por WhatsApp
         </a>
       </div>

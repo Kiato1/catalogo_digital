@@ -3,10 +3,10 @@
   "business": {
     "slug": "mi-tienda",
     "name": "Mi Tienda",
-    "description": "Productos seleccionados con entrega rápida y pedido directo por WhatsApp.",
+    "description": "Selección curada en calzado, fragancias, relojería y accesorios con entrega rápida y pedido directo por WhatsApp.",
     "whatsapp_phone": "18090000000",
     "currency_code": "DOP",
-    "logo_url": "",
+    "logo_url": "/assets/img/mi-tienda/logo-v1.svg",
     "accent_color": "#171614",
     "location_text": "Santo Domingo Este, Rep. Dom.",
     "hours_text": "Lun–Sáb 9:00 a.m. – 6:00 p.m."
@@ -14,7 +14,10 @@
   "categories": [
     { "id": 1, "name": "Tenis" },
     { "id": 2, "name": "Perfumes" },
-    { "id": 3, "name": "Bicicletas" }
+    { "id": 3, "name": "Relojes" },
+    { "id": 4, "name": "Tecnología" },
+    { "id": 5, "name": "Accesorios" },
+    { "id": 6, "name": "Bicicletas" }
   ],
   "products": [
     {
@@ -34,7 +37,7 @@
       "category_id": 2,
       "name": "Santal 33",
       "sku": "S33-001",
-      "description": "Disponible, pocas unidades.",
+      "description": "Eau de Parfum 100 ml. Disponible, pocas unidades.",
       "price_cents": 957500,
       "compare_at_price_cents": null,
       "image_url": "/assets/img/mi-tienda/santal-33-v1.jpg",
@@ -44,13 +47,73 @@
     {
       "id": 3,
       "category_id": 3,
+      "name": "Reloj Cronógrafo Acero Negro",
+      "sku": "REL-014",
+      "description": "Caja 42 mm en acero inoxidable, resistente al agua 5 ATM.",
+      "price_cents": 685000,
+      "compare_at_price_cents": 820000,
+      "image_url": "/assets/img/mi-tienda/reloj-cronografo-v1.jpg",
+      "status": "available",
+      "is_featured": false
+    },
+    {
+      "id": 4,
+      "category_id": 4,
+      "name": "Audífonos Inalámbricos ANC Pro",
+      "sku": "TEC-022",
+      "description": "Cancelación activa de ruido y hasta 30 horas de batería.",
+      "price_cents": 295000,
+      "compare_at_price_cents": null,
+      "image_url": "/assets/img/mi-tienda/audifonos-anc-v1.jpg",
+      "status": "available",
+      "is_featured": false
+    },
+    {
+      "id": 5,
+      "category_id": 1,
+      "name": "Tenis Runner Blanco Grafito",
+      "sku": "TEN-041",
+      "description": "Disponible tallas 39 al 44. Suela ligera de uso diario.",
+      "price_cents": 410000,
+      "compare_at_price_cents": null,
+      "image_url": "/assets/img/mi-tienda/tenis-runner-v1.jpg",
+      "status": "available",
+      "is_featured": false
+    },
+    {
+      "id": 6,
+      "category_id": 5,
+      "name": "Mochila Urbana Impermeable",
+      "sku": "ACC-009",
+      "description": "Compartimento acolchado para laptop de hasta 15 pulgadas.",
+      "price_cents": 240000,
+      "compare_at_price_cents": null,
+      "image_url": "/assets/img/mi-tienda/mochila-urbana-v1.jpg",
+      "status": "available",
+      "is_featured": false
+    },
+    {
+      "id": 7,
+      "category_id": 6,
       "name": "Bicicleta Aro 26",
       "sku": "BIC-026",
-      "description": "Disponible, pocas unidades.",
+      "description": "Cuadro resistente para ciudad y paseo. Pocas unidades.",
       "price_cents": 1500000,
       "compare_at_price_cents": null,
       "image_url": "/assets/img/mi-tienda/bicicleta-26-v1.jpg",
       "status": "available",
+      "is_featured": false
+    },
+    {
+      "id": 8,
+      "category_id": 5,
+      "name": "Gafas Polarizadas Classic",
+      "sku": "ACC-015",
+      "description": "Protección UV400 en montura mate. Próximo reingreso.",
+      "price_cents": 185000,
+      "compare_at_price_cents": null,
+      "image_url": "/assets/img/mi-tienda/gafas-polarizadas-v1.jpg",
+      "status": "out_of_stock",
       "is_featured": false
     }
   ]

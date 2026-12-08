@@ -151,7 +151,7 @@ Una paleta mineral neutra de alto contraste donde solo el verde esmeralda de con
 
 ## Layout
 
-Contenedor centrado de ancho máximo `1200px` con `20px` de relleno horizontal. La cabecera ocupa una sola banda compacta arriba (`14px` vertical). El primer pantallazo presenta la pieza destacada en una rejilla asimétrica de dos columnas desde `720px` (`1.12fr 1fr`, `36px` de separación) y apilada en móvil con proporción `5 / 4` en la imagen para garantizar que foto, título, precio y el botón principal quepan completos en `390x844`.
+Contenedor centrado de ancho máximo `1200px` con `20px` de relleno horizontal. La cabecera se divide en dos niveles limpios: una barra principal de una sola línea (`12px` vertical) con el logotipo geométrico (`44px x 44px`, radio `8px`), nombre del comercio y botón de WhatsApp directo, y una franja secundaria sobre `#FAF9F6` (`8px` vertical) con ubicación, horario e indicador de piezas disponibles; la descripción del negocio se ubica debajo de `Catálogo completo`. El primer pantallazo presenta la pieza destacada en una rejilla asimétrica de dos columnas desde `720px` (`1.12fr 1fr`, `36px` de separación) y apilada en móvil con proporción `5 / 4` en la imagen para garantizar que foto, título, precio y el botón principal quepan completos en `390x844`.
 
 Debajo se ancla una barra adhesiva (`position: sticky; top: 0`) con pestañas de categoría a la izquierda y buscador más contador en vivo a la derecha. La cuadrícula de productos escala de `1` columna en móvil a `2` columnas desde `720px` (`24px` de separación) y `3` columnas desde `1024px`, cerrando con una banda oscura de pie de página.
 

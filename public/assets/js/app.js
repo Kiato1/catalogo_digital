@@ -15,6 +15,7 @@ const els = {
   logo: document.getElementById('business-logo'),
   initials: document.getElementById('business-initials'),
   name: document.getElementById('business-name'),
+  storeBar: document.getElementById('store-bar'),
   inventoryCount: document.getElementById('inventory-count'),
   description: document.getElementById('business-description'),
   meta: document.getElementById('business-meta'),
@@ -197,6 +198,7 @@ function renderBusinessHeader(business, availableCount) {
   els.initials.textContent = getInitials(business.name);
   els.inventoryCount.textContent =
     availableCount === 1 ? '01 pieza disponible' : `${String(availableCount).padStart(2, '0')} piezas disponibles`;
+  els.inventoryCount.hidden = false;
 
   if (business.logo_url) {
     els.logo.alt = `Logo de ${business.name}`;
@@ -210,6 +212,10 @@ function renderBusinessHeader(business, availableCount) {
       els.initials.hidden = true;
     };
     els.logo.src = business.logo_url;
+    if (els.logo.complete && els.logo.naturalWidth > 0) {
+      els.logo.hidden = false;
+      els.initials.hidden = true;
+    }
   } else {
     els.logo.hidden = true;
     els.initials.hidden = false;
@@ -231,6 +237,10 @@ function renderBusinessHeader(business, availableCount) {
   } else {
     els.meta.textContent = '';
     els.meta.hidden = true;
+  }
+
+  if (els.storeBar) {
+    els.storeBar.hidden = !metaJoined && availableCount === 0;
   }
 
   if (business.whatsapp_phone) {
@@ -442,7 +452,7 @@ function createProductCard(product, business, index) {
   img.alt = product.name;
   img.width = 400;
   img.height = 400;
-  img.loading = index < 3 ? 'eager' : 'lazy';
+  img.loading = index < 12 ? 'eager' : 'lazy';
   img.onerror = () => {
     img.onerror = null;
     img.src = FALLBACK_IMAGE;

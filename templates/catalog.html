@@ -14,23 +14,27 @@
   </head>
   <body>
     <header class="site-header">
-      <div class="container header-inner">
-        <div class="brand-row">
-          <img id="business-logo" class="business-logo" src="/assets/img/placeholder.svg" alt="Logo del negocio" width="46" height="46" hidden>
-          <div id="business-initials" class="business-initials" aria-hidden="true">TD</div>
-          <div class="brand-text">
-            <div class="brand-title-line">
-              <h1 id="business-name">Cargando catálogo...</h1>
-              <span id="inventory-count" class="inventory-count"></span>
-            </div>
-            <p id="business-meta" class="business-meta" hidden></p>
-            <p id="business-description" class="business-description" hidden></p>
+      <div class="masthead-bar">
+        <div class="container masthead-inner">
+          <a class="brand-lockup" href="#featured-drop">
+            <img id="business-logo" class="business-logo" src="/assets/img/placeholder.svg" alt="Logo del negocio" width="44" height="44" hidden>
+            <div id="business-initials" class="business-initials" aria-hidden="true">TD</div>
+            <h1 id="business-name" class="brand-name">Cargando catálogo...</h1>
+          </a>
+          <div class="header-actions">
+            <a id="business-whatsapp" class="btn btn-ink btn-compact" target="_blank" rel="noopener noreferrer" hidden>
+              <span>WhatsApp<span class="wa-label-desktop"> directo</span></span>
+              <svg class="btn-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
           </div>
         </div>
-        <div class="header-actions">
-          <a id="business-whatsapp" class="btn btn-ink btn-compact" target="_blank" rel="noopener noreferrer" hidden>
-            WhatsApp directo
-          </a>
+      </div>
+      <div id="store-bar" class="store-bar" hidden>
+        <div class="container store-bar-inner">
+          <p id="business-meta" class="business-meta" hidden></p>
+          <span id="inventory-count" class="inventory-count" hidden></span>
         </div>
       </div>
     </header>
@@ -96,6 +100,7 @@
         <section id="catalog-section" class="catalog-section" hidden>
           <div class="catalog-header">
             <h2 class="catalog-heading">Catálogo completo</h2>
+            <p id="business-description" class="business-description" hidden></p>
           </div>
           <div id="product-grid" class="product-grid" aria-label="Productos"></div>
         </section>
