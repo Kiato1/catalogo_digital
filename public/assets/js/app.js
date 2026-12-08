@@ -423,7 +423,8 @@ function createProductCard(product, business, index) {
   img.alt = product.name;
   img.width = 400;
   img.height = 400;
-  img.loading = index < 12 ? 'eager' : 'lazy';
+  img.loading = index < 3 ? 'eager' : 'lazy';
+  img.decoding = 'async';
   img.onerror = () => {
     img.onerror = null;
     img.src = FALLBACK_IMAGE;
@@ -496,6 +497,7 @@ function createProductCard(product, business, index) {
   inspectBtn.type = 'button';
   inspectBtn.className = 'btn btn-ghost btn-compact';
   inspectBtn.textContent = 'Ver ficha';
+  inspectBtn.setAttribute('aria-label', `Ver ficha de ${product.name}`);
   inspectBtn.addEventListener('click', () => openProductModal(product, business));
   actions.appendChild(inspectBtn);
 
@@ -507,6 +509,7 @@ function createProductCard(product, business, index) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = 'Pedir por WhatsApp';
+    link.setAttribute('aria-label', `Pedir ${product.name} por WhatsApp (se abre en una pestaña nueva)`);
     actions.appendChild(link);
   } else {
     const disabledBtn = document.createElement('span');

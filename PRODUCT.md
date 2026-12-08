@@ -37,8 +37,8 @@ Plantilla estática multi-negocio desplegada en Cloudflare Workers Static Assets
 
 - Negocio demo confirmado: **Mi Tienda** (`slug: "mi-tienda"`, Santo Domingo Este, Rep. Dom., horario `Lun–Sáb 9:00 a.m. – 6:00 p.m.`, WhatsApp de prueba `18090000000`).
 - Inventario real definido por el usuario en `public/data/mi-tienda.json`:
-  1. **Jordan 13 Coca Cola** (`J13-001`, categoría Tenis, `RD$ 3,500`, antes `RD$ 4,200`, disponible tallas 38 al 43, destacado).
-  2. **Santal 33** (`S33-001`, categoría Perfumes, `RD$ 9,575`, pocas unidades).
+  1. **Tenis High-Top Rojo Blanco** (`TEN-013`, categoría Tenis, `RD$ 3,500`, antes `RD$ 4,200`, disponible tallas 38 al 43, destacado).
+  2. **Fragancia Amaderada 100 ml** (`PER-033`, categoría Perfumes, `RD$ 9,575`, pocas unidades).
   3. **Bicicleta Aro 26** (`BIC-026`, categoría Bicicletas, `RD$ 15,000`, pocas unidades).
 - Ausencias que no se deben fabricar: no existen reseñas verificadas, conteos reales de clientes ni fotografías originales del comercio (se autorizan fotografías de demostración generadas para los 3 productos).
 

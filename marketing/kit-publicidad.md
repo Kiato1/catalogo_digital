@@ -106,5 +106,5 @@
 
 ### Guion 2 — "Antes y después de tu enlace en Instagram"
 - **0–4 s (Gancho):** *"Un negocio sin catálogo organizado parece informal, aunque venda mercancía original."*
-- **5–18 s (Recorre rápido la demo mostrando `Jordan 13`, `Reloj Cronógrafo` en oferta y `Gafas Agotado`):** *"Con un catálogo propio enseñas lo que está disponible, marcas lo agotado para no perder tiempo y destacas tus ofertas sin depender de apps complicadas."*
+- **5–18 s (Recorre rápido la demo mostrando `Tenis High-Top`, `Reloj Cronógrafo` en oferta y `Gafas Agotado`):** *"Con un catálogo propio enseñas lo que está disponible, marcas lo agotado para no perder tiempo y destacas tus ofertas sin depender de apps complicadas."*
 - **19–28 s (Cierre):** *"Listo para tu negocio en RD por RD$ 6,500 de creación y RD$ 500 mensuales. Tira al DM o al WhatsApp del perfil."*

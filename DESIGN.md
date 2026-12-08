@@ -205,7 +205,7 @@ Geometría arquitectónica nítida: radio uniforme pequeño de `4px` (`--radius-
 ### Do:
 - **Do** mantener todos los objetivos táctiles interactivos (botones compactos, pestañas de categoría y cierre del diálogo) en `>= 44px` de alto y ancho.
 - **Do** alojar todas las tipografías `.woff2` e imágenes de producto localmente bajo `/assets/` manteniendo la política CSP en `'self'`.
-- **Do** formatear precios desde centavos enteros con `tabular-nums` y mostrar `·` como separador consistente en líneas de especificaciones (`TENIS · SKU J13-001 · DISPONIBLE AHORA`).
+- **Do** formatear precios desde centavos enteros con `tabular-nums` y mostrar `·` como separador consistente en líneas de especificaciones (`TENIS · SKU TEN-013 · DISPONIBLE AHORA`).
 
 ### Don't:
 - **Don't** colocar etiquetas o kickers encima de `<h1>`, `<h2>` o `<h3>`.

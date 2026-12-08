@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="Imagen no disponible">
-  <rect width="400" height="400" fill="#f1f5f9"/>
-  <rect x="110" y="110" width="180" height="140" rx="12" fill="none" stroke="#94a3b8" stroke-width="8"/>
-  <circle cx="155" cy="155" r="14" fill="#94a3b8"/>
-  <path d="M126 232l48-48 34 34 26-26 40 40" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="200" y="294" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#64748b">Sin imagen</text>
+  <rect width="400" height="400" fill="#ECE9E1"/>
+  <rect x="110" y="110" width="180" height="140" rx="12" fill="none" stroke="#A8A29A" stroke-width="8"/>
+  <circle cx="155" cy="155" r="14" fill="#A8A29A"/>
+  <path d="M126 232l48-48 34 34 26-26 40 40" fill="none" stroke="#A8A29A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="294" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="600" fill="#57534E">Sin imagen</text>
 </svg>

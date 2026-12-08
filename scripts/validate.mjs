@@ -6,13 +6,28 @@ const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RESERVED_SLUGS = new Set(['admin', 'api', 'assets', 'health']);
+const RESERVED_SLUGS = new Set([
+  'admin',
+  'api',
+  'app',
+  'assets',
+  'c',
+  'data',
+  'health',
+  'index',
+  'login',
+  'p',
+  'robots',
+  'sitemap',
+  'static',
+  'www'
+]);
 const PHONE_REGEX = /^[1-9][0-9]{10,14}$/;
 const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 const ALLOWED_STATUSES = new Set(['available', 'out_of_stock', 'hidden']);
 const MAX_IMAGE_BYTES = 250 * 1024; // 256,000 bytes (250 KB)
 
-function validateLocalImage(fileLabel, fieldName, rawUrl, { required }) {
+function validateLocalImage(fileLabel, fieldName, rawUrl, { required, slug }) {
   const errors = [];
   if (!rawUrl || (typeof rawUrl === 'string' && rawUrl.trim() === '')) {
     if (required) {
@@ -35,6 +50,11 @@ function validateLocalImage(fileLabel, fieldName, rawUrl, { required }) {
     /\s/.test(value)
   ) {
     errors.push(`${fileLabel}: ${fieldName} ("${value}") debe ser una ruta local segura bajo /assets/img/.`);
+    return errors;
+  }
+
+  if (slug && !value.startsWith(`/assets/img/${slug}/`)) {
+    errors.push(`${fileLabel}: ${fieldName} ("${value}") debe estar dentro de /assets/img/${slug}/.`);
     return errors;
   }
 
@@ -129,7 +149,9 @@ function validateCatalogFile(fileName) {
     errors.push(`${fileName}: business.accent_color debe tener formato #RRGGBB.`);
   }
 
-  errors.push(...validateLocalImage(fileName, 'business.logo_url', b.logo_url, { required: false }));
+  errors.push(
+    ...validateLocalImage(fileName, 'business.logo_url', b.logo_url, { required: false, slug: expectedSlug })
+  );
 
   if (!Array.isArray(data.categories)) {
     errors.push(`${fileName}: categories debe ser un arreglo.`);
@@ -206,7 +228,7 @@ function validateCatalogFile(fileName) {
       errors.push(`${label}: is_featured debe ser booleano (true o false).`);
     }
 
-    errors.push(...validateLocalImage(label, 'image_url', prod.image_url, { required: true }));
+    errors.push(...validateLocalImage(label, 'image_url', prod.image_url, { required: true, slug: expectedSlug }));
   });
 
   return errors;

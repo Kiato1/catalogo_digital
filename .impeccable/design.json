@@ -118,7 +118,7 @@
       "kind": "card",
       "refersTo": "card-product",
       "description": "Ficha editorial con marco 1:1, sello de oferta, título display, especificaciones mono y acciones.",
-      "html": "<article class=\"ds-card\"><div class=\"ds-card-media\"><span class=\"ds-badge-sale\">OFERTA · -17%</span></div><div class=\"ds-card-body\"><h3 class=\"ds-card-title\">Jordan 13 Coca Cola</h3><p class=\"ds-card-meta\">TENIS · SKU J13-001</p><div class=\"ds-card-price\">RD$ 3,500</div></div></article>",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-media\"><span class=\"ds-badge-sale\">OFERTA · -17%</span></div><div class=\"ds-card-body\"><h3 class=\"ds-card-title\">Tenis High-Top Rojo Blanco</h3><p class=\"ds-card-meta\">TENIS · SKU TEN-013</p><div class=\"ds-card-price\">RD$ 3,500</div></div></article>",
       "css": ".ds-card { max-width: 320px; background-color: #FAF9F6; border: 1px solid rgba(23, 22, 20, 0.14); border-radius: 4px; overflow: hidden; transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-card:hover { border-color: rgba(23, 22, 20, 0.28); box-shadow: 0 12px 28px rgba(23, 22, 20, 0.08); } .ds-card-media { position: relative; height: 180px; background-color: #ECE9E1; border-bottom: 1px solid rgba(23, 22, 20, 0.14); } .ds-badge-sale { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 4px; background-color: #D9381E; color: #FFFFFF; font-family: \"JetBrains Mono\", monospace; font-size: 0.7rem; font-weight: 600; } .ds-card-body { padding: 18px; display: flex; flex-direction: column; gap: 6px; } .ds-card-title { margin: 0; font-family: \"Bricolage Grotesque\", sans-serif; font-size: 1.2rem; font-weight: 700; color: #171614; } .ds-card-meta { margin: 0; font-family: \"JetBrains Mono\", monospace; font-size: 0.73rem; color: #57534E; } .ds-card-price { padding-top: 10px; border-top: 1px solid rgba(23, 22, 20, 0.14); font-family: \"Bricolage Grotesque\", sans-serif; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #171614; }"
     }
   ],
@@ -156,7 +156,7 @@
     "dos": [
       "Do mantener todos los objetivos táctiles interactivos (botones compactos, pestañas de categoría y cierre del diálogo) en `>= 44px` de alto y ancho.",
       "Do alojar todas las tipografías `.woff2` e imágenes de producto localmente bajo `/assets/` manteniendo la política CSP en `'self'`.",
-      "Do formatear precios desde centavos enteros con `tabular-nums` y mostrar `·` como separador consistente en líneas de especificaciones (`TENIS · SKU J13-001 · DISPONIBLE AHORA`)."
+      "Do formatear precios desde centavos enteros con `tabular-nums` y mostrar `·` como separador consistente en líneas de especificaciones (`TENIS · SKU TEN-013 · DISPONIBLE AHORA`)."
     ],
     "donts": [
       "Don't colocar etiquetas o kickers encima de `<h1>`, `<h2>` o `<h3>`.",

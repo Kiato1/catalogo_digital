@@ -76,7 +76,7 @@ export function sanitizeCatalog(raw) {
     whatsapp_phone: PHONE_REGEX.test(rawPhone) ? rawPhone : '',
     currency_code: currency,
     logo_url: isSafeLocalImageUrl(rawLogo) ? rawLogo : '',
-    accent_color: HEX_COLOR_REGEX.test(rawAccent) ? rawAccent : '#111827',
+    accent_color: HEX_COLOR_REGEX.test(rawAccent) ? rawAccent : '#171614',
     location_text: asTrimmedString(rawBusiness.location_text),
     hours_text: asTrimmedString(rawBusiness.hours_text)
   };

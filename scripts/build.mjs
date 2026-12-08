@@ -44,7 +44,77 @@ function resolveAccentTheme(hex) {
   const contrastWithDark = getContrastRatio(accentLum, getRelativeLuminance(darkHex));
   const contrastWithLight = getContrastRatio(accentLum, getRelativeLuminance(lightHex));
   const textColor = contrastWithDark >= contrastWithLight ? darkHex : lightHex;
-  return { cleanHex, textColor };
+  // Indicadores y bordes sobre el fondo claro necesitan al menos 3:1 (WCAG 1.4.11).
+  const lineColor = contrastWithLight >= 3 ? cleanHex : darkHex;
+  return { cleanHex, textColor, lineColor };
+}
+
+const PUBLIC_BUSINESS_FIELDS = [
+  'slug',
+  'name',
+  'description',
+  'whatsapp_phone',
+  'currency_code',
+  'logo_url',
+  'accent_color',
+  'location_text',
+  'hours_text'
+];
+const PUBLIC_CATEGORY_FIELDS = ['id', 'name'];
+const PUBLIC_PRODUCT_FIELDS = [
+  'id',
+  'category_id',
+  'name',
+  'sku',
+  'description',
+  'price_cents',
+  'compare_at_price_cents',
+  'image_url',
+  'status',
+  'is_featured'
+];
+
+/**
+ * Copia solo los campos permitidos para que ningún dato interno llegue al JSON público.
+ * @param {object} source
+ * @param {string[]} fields
+ * @returns {object}
+ */
+function pickFields(source, fields) {
+  const result = {};
+  for (const field of fields) {
+    if (source && Object.hasOwn(source, field)) {
+      result[field] = source[field];
+    }
+  }
+  return result;
+}
+
+/**
+ * Lee y valida SITE_URL. Al desplegar (--require-site-url) es obligatoria para que
+ * las vistas previas de WhatsApp e Instagram reciban URLs absolutas.
+ * @returns {string}
+ */
+function resolveSiteUrl() {
+  const siteUrl = (process.env.SITE_URL || '').trim().replace(/\/+$/, '');
+  const required = process.argv.includes('--require-site-url');
+
+  if (!siteUrl) {
+    if (required) {
+      console.error(
+        'Falta SITE_URL. Defínela antes de desplegar, por ejemplo en PowerShell:\n' +
+          '  $env:SITE_URL = "https://catalogo-digital.TU-SUBDOMINIO.workers.dev"; npm run deploy'
+      );
+      process.exit(1);
+    }
+    return '';
+  }
+
+  if (!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(siteUrl)) {
+    console.error(`SITE_URL ("${siteUrl}") debe ser un origen https sin ruta, por ejemplo https://mitienda.com`);
+    process.exit(1);
+  }
+  return siteUrl;
 }
 
 function isRasterImage(url) {
@@ -91,6 +161,7 @@ function renderCatalogHtml(template, catalog, siteUrl, isRoot = false) {
     .replaceAll('{{TITLE}}', escapeHtml(titleText))
     .replaceAll('{{OG_TITLE}}', escapeHtml(titleText))
     .replaceAll('{{OG_DESCRIPTION}}', escapeHtml(descriptionText))
+    .replaceAll('{{FEATURED_IMAGE}}', escapeHtml(relativeImage))
     .replaceAll('{{OG_IMAGE}}', escapeHtml(ogImage))
     .replaceAll('{{OG_URL}}', escapeHtml(ogUrl));
 
@@ -109,7 +180,7 @@ function main() {
   }
 
   const template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
-  const siteUrl = (process.env.SITE_URL || '').trim().replace(/\/+$/, '');
+  const siteUrl = resolveSiteUrl();
   const jsonFiles = fs
     .readdirSync(DATA_DIR)
     .filter((name) => name.endsWith('.json'))
@@ -127,9 +198,11 @@ function main() {
     const catalog = JSON.parse(raw);
     const publicCatalog = {
       schema_version: catalog.schema_version,
-      business: catalog.business,
-      categories: catalog.categories,
-      products: (catalog.products || []).filter((p) => p && p.status !== 'hidden')
+      business: pickFields(catalog.business, PUBLIC_BUSINESS_FIELDS),
+      categories: (catalog.categories || []).map((c) => pickFields(c, PUBLIC_CATEGORY_FIELDS)),
+      products: (catalog.products || [])
+        .filter((p) => p && p.status !== 'hidden')
+        .map((p) => pickFields(p, PUBLIC_PRODUCT_FIELDS))
     };
 
     parsedCatalogs.push(publicCatalog);
@@ -146,8 +219,8 @@ function main() {
     fs.mkdirSync(targetDir, { recursive: true });
     fs.writeFileSync(path.join(targetDir, 'index.html'), rendered, 'utf8');
 
-    const { cleanHex, textColor } = resolveAccentTheme(publicCatalog.business.accent_color);
-    const themeCss = `:root {\n  --accent: ${cleanHex};\n  --accent-text: ${textColor};\n}\n`;
+    const { cleanHex, textColor, lineColor } = resolveAccentTheme(publicCatalog.business.accent_color);
+    const themeCss = `:root {\n  --accent: ${cleanHex};\n  --accent-text: ${textColor};\n  --accent-line: ${lineColor};\n}\n`;
     fs.writeFileSync(path.join(targetDir, 'theme.css'), themeCss, 'utf8');
   }
 

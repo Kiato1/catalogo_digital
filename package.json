@@ -10,7 +10,7 @@
     "validate": "node scripts/validate.mjs",
     "build": "npm run validate && node scripts/build.mjs",
     "dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run validate && node scripts/build.mjs --require-site-url && wrangler deploy"
   },
   "keywords": [],
   "author": "",
