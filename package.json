@@ -1,7 +1,11 @@
 {
   "name": "catalogo_digital",
   "version": "1.0.0",
+  "private": true,
   "description": "Plataforma estática de catálogos digitales para pequeños negocios",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "validate": "node scripts/validate.mjs",
     "build": "npm run validate && node scripts/build.mjs",

@@ -14,6 +14,7 @@ colors:
   paper-elevated: "#FAF9F6"
   studio-cyclorama: "#ECE9E1"
   footer-muted: "#CFCAC0"
+  pure-white: "#FFFFFF"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, system-ui, -apple-system, sans-serif"
@@ -57,13 +58,13 @@ spacing:
 components:
   button-whatsapp:
     backgroundColor: "{colors.whatsapp-emerald}"
-    textColor: "{colors.paper-elevated}"
+    textColor: "{colors.pure-white}"
     rounded: "{rounded.sm}"
     padding: "10px 18px"
     height: "44px"
   button-whatsapp-hover:
     backgroundColor: "{colors.whatsapp-emerald-hover}"
-    textColor: "{colors.paper-elevated}"
+    textColor: "{colors.pure-white}"
   button-ink:
     backgroundColor: "{colors.espresso-ink}"
     textColor: "{colors.alabaster-ground}"
@@ -74,7 +75,7 @@ components:
     backgroundColor: "{colors.espresso-hover}"
     textColor: "{colors.alabaster-ground}"
   button-ghost:
-    backgroundColor: "{colors.alabaster-ground}"
+    backgroundColor: "transparent"
     textColor: "{colors.espresso-ink}"
     rounded: "{rounded.sm}"
     padding: "10px 14px"
@@ -175,8 +176,8 @@ Geometría arquitectónica nítida: radio uniforme pequeño de `4px` (`--radius-
 ### Buttons
 - **Shape:** Rectángulo nítido (`4px` de radio), altura mínima táctil de `44px` en todas las variantes (`.btn` y `.btn-compact`).
 - **Primary (WhatsApp):** Fondo verde esmeralda (`#0E6B47`), texto `#FFFFFF`, relleno `10px 18px` (`10px 14px` en variante compacta), hover `#0A5337` y micro-desplazamiento horizontal (`3px`) en flecha SVG.
-- **Ink (Marca dinámica):** Fondo `--accent` (por defecto `#171614`), texto `--accent-text` (`#F3F2EE`), usado en `WhatsApp directo` de cabecera.
-- **Ghost / Secondary:** Fondo transparente, borde `rgba(23, 22, 20, 0.28)`, relleno `10px 14px`, fondo `#E7E4DC` en hover; `:focus-visible` usa contorno de `2px` en `#D9381E` con `2px` de separación.
+- **Ink (Marca dinámica):** Fondo `--accent` inyectado desde `/c/<slug>/theme.css` (por defecto `#171614` `espresso-ink`), texto `--accent-text` (`#F3F2EE`), usado en `WhatsApp directo` de cabecera.
+- **Ghost / Secondary:** Fondo transparente, borde `rgba(23, 22, 20, 0.28)`, relleno `10px 14px`, fondo `#E7E4DC` en hover; `:focus-visible` usa contorno de `2px` en `#171614` (`espresso-ink`) con `2px` de separación.
 
 ### Chips / Category Tabs
 - **Style:** Pestañas editoriales sin fondo (`min-height: 44px`, relleno `10px 4px`), texto `#57534E` y borde inferior transparente de `2.5px`.
@@ -191,7 +192,7 @@ Geometría arquitectónica nítida: radio uniforme pequeño de `4px` (`--radius-
 
 ### Inputs / Fields
 - **Style:** Rectángulo de `4px` de radio, altura `44px`, fondo `#FAF9F6`, borde `1px solid rgba(23, 22, 20, 0.28)`, relleno `10px 14px 10px 38px` para ícono SVG de lupa a la izquierda.
-- **Focus:** Anillo `2px solid #D9381E` con `outline-offset: 2px` y cursor en `#D9381E`.
+- **Focus:** Anillo `2px solid #171614` (`espresso-ink`) con `outline-offset: 2px` y cursor en `#171614`.
 
 ### Navigation
 - **Style:** Banda adhesiva (`position: sticky; top: 0`) con fondo `rgba(243, 242, 238, 0.96)` y borde inferior `1px solid rgba(23, 22, 20, 0.14)` que agrupa pestañas de categoría, buscador y contador de resultados.

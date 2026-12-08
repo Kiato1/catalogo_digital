@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const ROOT_DIR = process.cwd();
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-const DATA_DIR = path.join(PUBLIC_DIR, 'data');
+const DATA_DIR = path.join(ROOT_DIR, 'data');
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESERVED_SLUGS = new Set(['admin', 'api', 'assets', 'health']);
@@ -224,7 +224,7 @@ function main() {
     .sort();
 
   if (jsonFiles.length === 0) {
-    console.error('No se encontró ningún archivo .json en public/data/.');
+    console.error('No se encontró ningún archivo .json en data/.');
     process.exit(1);
   }
 

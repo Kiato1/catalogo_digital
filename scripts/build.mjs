@@ -3,7 +3,8 @@ import path from 'node:path';
 
 const ROOT_DIR = process.cwd();
 const TEMPLATE_PATH = path.join(ROOT_DIR, 'templates', 'catalog.html');
-const DATA_DIR = path.join(ROOT_DIR, 'public', 'data');
+const DATA_DIR = path.join(ROOT_DIR, 'data');
+const PUBLIC_DATA_DIR = path.join(ROOT_DIR, 'public', 'data');
 const PUBLIC_INDEX_PATH = path.join(ROOT_DIR, 'public', 'index.html');
 const OUT_DIR = path.join(ROOT_DIR, 'public', 'c');
 
@@ -19,6 +20,31 @@ function escapeHtml(value) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+function getRelativeLuminance(hex) {
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+function getContrastRatio(l1, l2) {
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function resolveAccentTheme(hex) {
+  const cleanHex = /^#[0-9a-fA-F]{6}$/.test(hex || '') ? hex : '#171614';
+  const accentLum = getRelativeLuminance(cleanHex);
+  const darkHex = '#171614';
+  const lightHex = '#F3F2EE';
+  const contrastWithDark = getContrastRatio(accentLum, getRelativeLuminance(darkHex));
+  const contrastWithLight = getContrastRatio(accentLum, getRelativeLuminance(lightHex));
+  const textColor = contrastWithDark >= contrastWithLight ? darkHex : lightHex;
+  return { cleanHex, textColor };
 }
 
 function isRasterImage(url) {
@@ -91,19 +117,38 @@ function main() {
 
   fs.rmSync(OUT_DIR, { recursive: true, force: true });
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  fs.rmSync(PUBLIC_DATA_DIR, { recursive: true, force: true });
+  fs.mkdirSync(PUBLIC_DATA_DIR, { recursive: true });
 
   const parsedCatalogs = [];
 
   for (const fileName of jsonFiles) {
     const raw = fs.readFileSync(path.join(DATA_DIR, fileName), 'utf8');
     const catalog = JSON.parse(raw);
-    parsedCatalogs.push(catalog);
-    const slug = catalog.business.slug;
+    const publicCatalog = {
+      schema_version: catalog.schema_version,
+      business: catalog.business,
+      categories: catalog.categories,
+      products: (catalog.products || []).filter((p) => p && p.status !== 'hidden')
+    };
 
-    const rendered = renderCatalogHtml(template, catalog, siteUrl, false);
+    parsedCatalogs.push(publicCatalog);
+    const slug = publicCatalog.business.slug;
+
+    fs.writeFileSync(
+      path.join(PUBLIC_DATA_DIR, `${slug}.json`),
+      `${JSON.stringify(publicCatalog, null, 2)}\n`,
+      'utf8'
+    );
+
+    const rendered = renderCatalogHtml(template, publicCatalog, siteUrl, false);
     const targetDir = path.join(OUT_DIR, slug);
     fs.mkdirSync(targetDir, { recursive: true });
     fs.writeFileSync(path.join(targetDir, 'index.html'), rendered, 'utf8');
+
+    const { cleanHex, textColor } = resolveAccentTheme(publicCatalog.business.accent_color);
+    const themeCss = `:root {\n  --accent: ${cleanHex};\n  --accent-text: ${textColor};\n}\n`;
+    fs.writeFileSync(path.join(targetDir, 'theme.css'), themeCss, 'utf8');
   }
 
   const defaultCatalog =
@@ -113,7 +158,9 @@ function main() {
     fs.writeFileSync(PUBLIC_INDEX_PATH, rootHtml, 'utf8');
   }
 
-  console.log(`Build completado: ${jsonFiles.length} página(s) generada(s) en public/c/ y public/index.html.`);
+  console.log(
+    `Build completado: ${jsonFiles.length} catálogo(s) generado(s) en public/c/, public/data/ (sin hidden) y public/index.html.`
+  );
 }
 
 main();

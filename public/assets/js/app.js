@@ -92,33 +92,6 @@ function normalizeText(value) {
     .trim();
 }
 
-function getRelativeLuminance(hex) {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-function getContrastRatio(l1, l2) {
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
-function applyAccentColor(hex) {
-  const cleanHex = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#171614';
-  const accentLum = getRelativeLuminance(cleanHex);
-  const darkHex = '#171614';
-  const lightHex = '#F3F2EE';
-  const contrastWithDark = getContrastRatio(accentLum, getRelativeLuminance(darkHex));
-  const contrastWithLight = getContrastRatio(accentLum, getRelativeLuminance(lightHex));
-  const textColor = contrastWithDark >= contrastWithLight ? darkHex : lightHex;
-
-  document.documentElement.style.setProperty('--accent', cleanHex);
-  document.documentElement.style.setProperty('--accent-text', textColor);
-}
-
 function getInitials(name) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return 'TD';
@@ -192,7 +165,6 @@ function resolveSlug() {
 
 function renderBusinessHeader(business, availableCount) {
   document.title = `${business.name} — Catálogo Digital`;
-  applyAccentColor(business.accent_color);
 
   els.name.textContent = business.name;
   els.initials.textContent = getInitials(business.name);
@@ -441,7 +413,6 @@ function createProductCard(product, business, index) {
 
   const article = document.createElement('article');
   article.className = isOutOfStock ? 'product-card is-out-of-stock' : 'product-card';
-  article.style.animationDelay = `${Math.min(index * 45, 220)}ms`;
 
   const media = document.createElement('div');
   media.className = 'product-media';
