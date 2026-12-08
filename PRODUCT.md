@@ -35,7 +35,7 @@ Plantilla estática multi-negocio desplegada en Cloudflare Workers Static Assets
 
 ## Evidence on Hand
 
-- Negocio demo confirmado: **Mi Tienda** (`slug: "mi-tienda"`, Santo Domingo Este, Rep. Dom., horario `Lun–Sáb 9:00 a.m. – 6:00 p.m.`, WhatsApp de prueba `18090000000`).
+- Negocio demo confirmado: **Mi Tienda** (`slug: "mi-tienda"`, Santo Domingo Este, Rep. Dom., horario `Lun–Sáb 9:00 a.m. – 6:00 p.m.`, WhatsApp de prueba `18492816515`).
 - Inventario real definido por el usuario en `public/data/mi-tienda.json`:
   1. **Tenis High-Top Rojo Blanco** (`TEN-013`, categoría Tenis, `RD$ 3,500`, antes `RD$ 4,200`, disponible tallas 38 al 43, destacado).
   2. **Fragancia Amaderada 100 ml** (`PER-033`, categoría Perfumes, `RD$ 9,575`, pocas unidades).
