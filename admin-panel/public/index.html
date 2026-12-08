@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Catálogos Digitales — Administración Local</title>
+    <link rel="stylesheet" href="/admin.css">
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="admin-sidebar" aria-label="Tiendas y navegación">
+        <div class="sidebar-brand">
+          <h1 class="sidebar-title">Panel de Catálogos</h1>
+          <p class="sidebar-subtitle">Escritorio local · 127.0.0.1:4321</p>
+        </div>
+
+        <div class="sidebar-nav-actions">
+          <button id="btn-nav-analytics" class="btn btn-ink btn-block" type="button">
+            Analítica semanal
+          </button>
+          <button id="btn-new-store" class="btn btn-ghost btn-block" type="button">
+            + Nueva tienda
+          </button>
+        </div>
+
+        <div class="sidebar-search-wrap">
+          <label class="sr-only" for="store-search">Buscar tienda</label>
+          <input id="store-search" class="field-input" type="search" placeholder="Filtrar tiendas...">
+        </div>
+
+        <nav class="store-list-wrap" aria-label="Tiendas existentes">
+          <h2 class="sidebar-section-heading">Tiendas registradas</h2>
+          <ul id="store-list" class="store-list"></ul>
+        </nav>
+      </aside>
+
+      <main class="admin-main">
+        <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- Vista de Tienda -->
+        <section id="store-view" class="workspace-view" hidden>
+          <header class="workspace-header">
+            <div class="workspace-title-group">
+              <div class="workspace-title-row">
+                <h2 id="active-store-name" class="workspace-title">Tienda</h2>
+                <span id="dirty-badge" class="status-tag status-warn" hidden>Sin guardar</span>
+                <span id="build-pending-badge" class="status-tag status-info" hidden>Pendiente de compilar</span>
+              </div>
+              <p id="active-store-meta" class="workspace-meta"></p>
+            </div>
+            <div class="workspace-actions">
+              <a id="btn-preview-store" class="btn btn-ghost btn-compact" target="_blank" rel="noopener noreferrer">
+                Ver tienda
+              </a>
+              <button id="btn-build" class="btn btn-ghost btn-compact" type="button">
+                Compilar sitio
+              </button>
+              <button id="btn-save-store" class="btn btn-ink btn-compact" type="button">
+                Guardar cambios
+              </button>
+            </div>
+          </header>
+
+          <div id="build-output" class="build-output" hidden>
+            <p id="build-output-title" class="build-output-title"></p>
+            <pre id="build-output-log" class="build-output-log"></pre>
+          </div>
+
+          <div class="workspace-tabs" role="tablist" aria-label="Secciones de tienda">
+            <button id="tab-products" class="tab-btn" type="button" role="tab" aria-selected="true">
+              Productos
+            </button>
+            <button id="tab-settings" class="tab-btn" type="button" role="tab" aria-selected="false">
+              Negocio y categorías
+            </button>
+          </div>
+
+          <!-- Pestaña Productos -->
+          <section id="panel-products" class="tab-panel" role="tabpanel" aria-labelledby="tab-products">
+            <div class="panel-toolbar">
+              <div class="toolbar-filters">
+                <label class="sr-only" for="product-search">Buscar producto</label>
+                <input id="product-search" class="field-input" type="search" placeholder="Buscar por nombre o SKU...">
+                <label class="sr-only" for="product-status-filter">Estado</label>
+                <select id="product-status-filter" class="field-select">
+                  <option value="all">Todos los estados</option>
+                  <option value="available">Disponibles</option>
+                  <option value="out_of_stock">Agotados</option>
+                  <option value="hidden">Ocultos</option>
+                </select>
+              </div>
+              <button id="btn-new-product" class="btn btn-ink btn-compact" type="button">
+                + Nuevo producto
+              </button>
+            </div>
+
+            <div id="products-list" class="products-list"></div>
+          </section>
+
+          <!-- Pestaña Negocio y Categorías -->
+          <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+            <div class="settings-grid">
+              <div class="panel-card">
+                <h3 class="card-heading">Datos del negocio</h3>
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label class="field-label" for="biz-name">Nombre del negocio</label>
+                    <input id="biz-name" class="field-input" type="text" maxlength="100" required>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="biz-phone">WhatsApp (11–15 dígitos sin +)</label>
+                    <input id="biz-phone" class="field-input field-mono" type="text" maxlength="15" placeholder="18490000000" required>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="biz-currency">Moneda</label>
+                    <select id="biz-currency" class="field-select">
+                      <option value="DOP">DOP (RD$)</option>
+                      <option value="USD">USD (US$)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="biz-location">Ubicación</label>
+                    <input id="biz-location" class="field-input" type="text" maxlength="120" placeholder="Santo Domingo Este, Rep. Dom.">
+                  </div>
+                  <div class="field-group field-span-2">
+                    <label class="field-label" for="biz-hours">Horario</label>
+                    <input id="biz-hours" class="field-input" type="text" maxlength="120" placeholder="Lun–Sáb 9:00 a.m. – 6:00 p.m.">
+                  </div>
+                  <div class="field-group field-span-2">
+                    <label class="field-label" for="biz-description">Descripción corta</label>
+                    <textarea id="biz-description" class="field-textarea" rows="3" maxlength="260"></textarea>
+                  </div>
+                </div>
+
+                <div class="palette-section">
+                  <p class="field-label">Paleta de color de marca (3 opciones rápidas + personalizado)</p>
+                  <div id="biz-palettes" class="palette-row"></div>
+                  <div class="custom-color-row">
+                    <label class="field-label" for="biz-accent-hex">Color personalizado (#RRGGBB)</label>
+                    <div class="color-inputs">
+                      <input id="biz-accent-picker" class="color-picker-input" type="color" aria-label="Selector visual de color">
+                      <input id="biz-accent-hex" class="field-input field-mono" type="text" maxlength="7" placeholder="#171614">
+                      <span id="biz-contrast-note" class="contrast-note"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="logo-upload-section">
+                  <p class="field-label">Logotipo de tienda (JPG, PNG, WebP o SVG seguro &lt;= 250 KB)</p>
+                  <div class="logo-preview-row">
+                    <img id="biz-logo-preview" class="logo-preview-img" src="/assets/img/placeholder.svg" alt="Vista previa del logo" width="64" height="64">
+                    <div class="logo-upload-actions">
+                      <label class="btn btn-ghost btn-compact file-btn" for="biz-logo-file">
+                        Subir nuevo logo
+                      </label>
+                      <input id="biz-logo-file" class="sr-only" type="file" accept=".jpg,.jpeg,.png,.webp,.svg,image/*">
+                      <button id="btn-clear-logo" class="btn btn-ghost btn-compact" type="button">
+                        Usar iniciales
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <h3 class="card-heading">Categorías del catálogo</h3>
+                <div class="category-add-row">
+                  <label class="sr-only" for="new-category-name">Nueva categoría</label>
+                  <input id="new-category-name" class="field-input" type="text" maxlength="60" placeholder="Ej. Relojes, Calzado...">
+                  <button id="btn-add-category" class="btn btn-ink btn-compact" type="button">
+                    Agregar
+                  </button>
+                </div>
+                <ul id="categories-list" class="categories-list"></ul>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Vista de Analítica Semanal -->
+        <section id="analytics-view" class="workspace-view" hidden>
+          <header class="workspace-header">
+            <div class="workspace-title-group">
+              <h2 class="workspace-title">Analítica semanal de demanda</h2>
+              <p class="workspace-meta">Productos más solicitados por semana entre todas tus tiendas</p>
+            </div>
+            <div class="workspace-actions">
+              <label class="sr-only" for="analytics-week">Semana</label>
+              <select id="analytics-week" class="field-select"></select>
+              <label class="sr-only" for="analytics-store">Filtrar por tienda</label>
+              <select id="analytics-store" class="field-select"></select>
+              <a id="analytics-export-csv" class="btn btn-ghost btn-compact" download>
+                Exportar CSV
+              </a>
+            </div>
+          </header>
+
+          <p class="analytics-info-banner">
+            Registro local en tu PC (hora de República Dominicana). Pega los pedidos que te lleguen por WhatsApp o anota consultas rápidas para saber qué producto tiene más salida cada semana en todo tu portafolio.
+          </p>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Solicitudes esta semana</span>
+              <strong id="kpi-requests" class="kpi-value">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Unidades demandadas</span>
+              <strong id="kpi-units" class="kpi-value">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Producto #1 global</span>
+              <strong id="kpi-top-product" class="kpi-value kpi-value-text">—</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Tienda con mayor demanda</span>
+              <strong id="kpi-top-store" class="kpi-value kpi-value-text">—</strong>
+            </article>
+          </div>
+
+          <div class="analytics-layout">
+            <div class="analytics-left">
+              <div class="panel-card">
+                <h3 class="card-heading">Ranking semanal por producto</h3>
+                <div id="analytics-ranking" class="ranking-list"></div>
+              </div>
+
+              <div class="panel-card">
+                <h3 class="card-heading">Demanda por tienda y por día</h3>
+                <div class="split-subgrid">
+                  <div>
+                    <h4 class="subheading">Por tienda</h4>
+                    <ul id="analytics-by-store" class="simple-metric-list"></ul>
+                  </div>
+                  <div>
+                    <h4 class="subheading">Lun – Dom</h4>
+                    <ul id="analytics-daily" class="simple-metric-list"></ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <h3 class="card-heading">Últimos registros de la semana</h3>
+                <ul id="analytics-recent" class="recent-events-list"></ul>
+              </div>
+            </div>
+
+            <div class="analytics-right">
+              <div class="panel-card">
+                <h3 class="card-heading">Registrar solicitud</h3>
+                <div class="workspace-tabs" role="tablist" aria-label="Modo de registro">
+                  <button id="tab-log-whatsapp" class="tab-btn" type="button" role="tab" aria-selected="true">
+                    Pegar pedido WhatsApp
+                  </button>
+                  <button id="tab-log-manual" class="tab-btn" type="button" role="tab" aria-selected="false">
+                    Registro rápido (+1)
+                  </button>
+                </div>
+
+                <div id="panel-log-whatsapp" class="log-panel">
+                  <label class="field-label" for="wa-paste-input">Pega aquí el mensaje recibido</label>
+                  <textarea
+                    id="wa-paste-input"
+                    class="field-textarea"
+                    rows="5"
+                    placeholder="Ejemplo:&#10;Hola Mi Tienda, quiero hacer este pedido:&#10;- 2x Tenis High-Top Rojo Blanco (SKU TEN-013) — RD$ 7,000"
+                  ></textarea>
+                  <button id="btn-parse-whatsapp" class="btn btn-whatsapp btn-block" type="button">
+                    Analizar pedido de WhatsApp
+                  </button>
+
+                  <div id="wa-parse-preview" class="parse-preview" hidden>
+                    <p id="wa-parse-warning" class="parse-warning" hidden></p>
+                    <div class="field-group">
+                      <label class="field-label" for="wa-parse-store">Tienda asignada</label>
+                      <select id="wa-parse-store" class="field-select"></select>
+                    </div>
+                    <ul id="wa-parse-items" class="parse-items-list"></ul>
+                    <button id="btn-commit-whatsapp" class="btn btn-whatsapp btn-block" type="button">
+                      Guardar en analítica
+                    </button>
+                  </div>
+                </div>
+
+                <div id="panel-log-manual" class="log-panel" hidden>
+                  <div class="field-group">
+                    <label class="field-label" for="manual-store-select">Tienda</label>
+                    <select id="manual-store-select" class="field-select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="manual-product-select">Producto</label>
+                    <select id="manual-product-select" class="field-select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="manual-qty-input">Cantidad solicitada</label>
+                    <input id="manual-qty-input" class="field-input field-mono" type="number" min="1" max="99" value="1">
+                  </div>
+                  <button id="btn-commit-manual" class="btn btn-ink btn-block" type="button">
+                    Registrar solicitud
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal Nueva Tienda -->
+    <dialog id="new-store-dialog" class="admin-dialog" aria-labelledby="new-store-title">
+      <div class="dialog-header">
+        <div>
+          <h2 id="new-store-title" class="dialog-title">Nueva tienda</h2>
+          <p class="dialog-subtitle">Crea el archivo base y su carpeta de imágenes en segundos.</p>
+        </div>
+        <button id="new-store-close" class="dialog-close" type="button" aria-label="Cerrar ventana">×</button>
+      </div>
+      <form id="new-store-form" class="dialog-body">
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="ns-name">Nombre del negocio</label>
+            <input id="ns-name" class="field-input" type="text" maxlength="100" placeholder="Ej. Boutique Norte" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ns-slug">Enlace (slug)</label>
+            <input id="ns-slug" class="field-input field-mono" type="text" maxlength="60" placeholder="boutique-norte" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ns-phone">WhatsApp (11–15 dígitos sin +)</label>
+            <input id="ns-phone" class="field-input field-mono" type="text" maxlength="15" placeholder="18090000000" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ns-currency">Moneda</label>
+            <select id="ns-currency" class="field-select">
+              <option value="DOP">DOP (RD$)</option>
+              <option value="USD">USD (US$)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ns-location">Ubicación</label>
+            <input id="ns-location" class="field-input" type="text" maxlength="120" placeholder="Santo Domingo, Rep. Dom.">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ns-hours">Horario</label>
+            <input id="ns-hours" class="field-input" type="text" maxlength="120" placeholder="Lun–Sáb 9:00 a.m. – 6:00 p.m.">
+          </div>
+          <div class="field-group field-span-2">
+            <label class="field-label" for="ns-accent">Paleta inicial</label>
+            <select id="ns-accent" class="field-select">
+              <option value="#171614">Obsidiana (#171614)</option>
+              <option value="#1B4332">Bosque (#1B4332)</option>
+              <option value="#1E3A5F">Marino (#1E3A5F)</option>
+            </select>
+          </div>
+        </div>
+        <p id="ns-error" class="form-error" hidden></p>
+        <div class="dialog-footer">
+          <button id="ns-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+          <button class="btn btn-ink" type="submit">Crear tienda</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal Producto -->
+    <dialog id="product-dialog" class="admin-dialog" aria-labelledby="prod-dialog-title">
+      <div class="dialog-header">
+        <div>
+          <h2 id="prod-dialog-title" class="dialog-title">Producto</h2>
+          <p class="dialog-subtitle">Los precios en pesos se convierten automáticamente a centavos exactos.</p>
+        </div>
+        <button id="prod-close" class="dialog-close" type="button" aria-label="Cerrar ficha de producto">×</button>
+      </div>
+      <form id="product-form" class="dialog-body">
+        <div class="form-grid">
+          <div class="field-group field-span-2">
+            <label class="field-label" for="pf-name">Nombre del producto</label>
+            <input id="pf-name" class="field-input" type="text" maxlength="120" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pf-category">Categoría</label>
+            <select id="pf-category" class="field-select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pf-sku">Código / SKU (opcional)</label>
+            <input id="pf-sku" class="field-input field-mono" type="text" maxlength="40" placeholder="TEN-001">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pf-price">Precio actual (ej. 3500 o 3500.50; 0 = Consultar)</label>
+            <input id="pf-price" class="field-input field-mono" type="text" placeholder="3500" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pf-compare">Precio anterior / oferta (opcional)</label>
+            <input id="pf-compare" class="field-input field-mono" type="text" placeholder="4200">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pf-status">Estado</label>
+            <select id="pf-status" class="field-select">
+              <option value="available">Disponible</option>
+              <option value="out_of_stock">Agotado</option>
+              <option value="hidden">Oculto (no se publica)</option>
+            </select>
+          </div>
+          <div class="field-group checkbox-group">
+            <label class="checkbox-label" for="pf-featured">
+              <input id="pf-featured" type="checkbox">
+              <span>Marcar como pieza destacada arriba</span>
+            </label>
+          </div>
+          <div class="field-group field-span-2">
+            <label class="field-label" for="pf-description">Descripción</label>
+            <textarea id="pf-description" class="field-textarea" rows="3" maxlength="320"></textarea>
+          </div>
+          <div class="field-group field-span-2">
+            <p class="field-label">Fotografía del producto (se optimiza automáticamente a &lt;= 240 KB)</p>
+            <div class="product-img-upload">
+              <img id="pf-image-preview" class="product-upload-preview" src="/assets/img/placeholder.svg" alt="Vista previa del producto" width="84" height="84">
+              <div class="product-upload-controls">
+                <label class="btn btn-ghost btn-compact file-btn" for="pf-image-file">
+                  Subir fotografía
+                </label>
+                <input id="pf-image-file" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp">
+                <p id="pf-image-url-label" class="field-mono field-help"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p id="pf-error" class="form-error" hidden></p>
+        <div class="dialog-footer">
+          <button id="pf-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+          <button class="btn btn-ink" type="submit">Aplicar en catálogo</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/admin.js"></script>
+  </body>
+</html>
