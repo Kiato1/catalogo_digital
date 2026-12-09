@@ -1,31 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  ALLOWED_STATUSES,
+  HEX_COLOR_REGEX,
+  MAX_IMAGE_BYTES,
+  PHONE_REGEX,
+  isValidSlug
+} from '../public/assets/js/shared.js';
 
 const ROOT_DIR = process.cwd();
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
-
-const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RESERVED_SLUGS = new Set([
-  'admin',
-  'api',
-  'app',
-  'assets',
-  'c',
-  'data',
-  'health',
-  'index',
-  'login',
-  'p',
-  'robots',
-  'sitemap',
-  'static',
-  'www'
-]);
-const PHONE_REGEX = /^[1-9][0-9]{10,14}$/;
-const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
-const ALLOWED_STATUSES = new Set(['available', 'out_of_stock', 'hidden']);
-const MAX_IMAGE_BYTES = 250 * 1024; // 256,000 bytes (250 KB)
 
 function validateLocalImage(fileLabel, fieldName, rawUrl, { required, slug }) {
   const errors = [];
@@ -122,12 +107,7 @@ function validateCatalogFile(fileName) {
 
   if (typeof b.slug !== 'string' || b.slug !== expectedSlug) {
     errors.push(`${fileName}: business.slug ("${b.slug}") debe coincidir exactamente con "${expectedSlug}".`);
-  } else if (
-    b.slug.length < 3 ||
-    b.slug.length > 60 ||
-    !SLUG_REGEX.test(b.slug) ||
-    RESERVED_SLUGS.has(b.slug)
-  ) {
+  } else if (!isValidSlug(b.slug)) {
     errors.push(`${fileName}: business.slug ("${b.slug}") no cumple formato válido o es reservado.`);
   }
 

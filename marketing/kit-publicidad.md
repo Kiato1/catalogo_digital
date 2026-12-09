@@ -1,7 +1,7 @@
 # Kit Comercial y Publicitario — Catálogo Digital WhatsApp (RD)
 
-> **Enlace de tu demo en vivo:** `[ENLACE_DEMO_AQUI]`
-> *(Nota: apenas actives tu subdominio gratuito en Cloudflare y corramos el despliegue, reemplaza `[ENLACE_DEMO_AQUI]` por tu enlace real en producción, o dime "listo" y yo lo actualizo automáticamente en este archivo).*
+> **Enlace de tu demo en vivo:** `https://catalogo-digital.catalogosrd.workers.dev/c/mi-tienda/`
+> *(Nota: enlace de producción activo y verificado en Cloudflare Workers).*
 
 ---
 
@@ -34,19 +34,19 @@
 >
 > Te escribo directo porque trabajo ayudando a negocios en RD a dejar de perder ventas mandando fotos sueltas o PDFs pesados por WhatsApp. Te armamos un **catálogo digital propio** donde tu cliente filtra por categoría, busca el artículo y cuando toca **"Pedir por WhatsApp"** te llega el mensaje listo con el producto, SKU y precio exacto.
 >
-> Mira esta demo real funcionando desde el celular para que veas qué limpio se ve: `[ENLACE_DEMO_AQUI]`
+> Mira esta demo real funcionando desde el celular para que veas qué limpio se ve: `https://catalogo-digital.catalogosrd.workers.dev/c/mi-tienda/`
 >
 > El montaje completo con tu marca cuesta **RD$ 6,500** pago único y solo **RD$ 500/mes** de nube y actualizaciones. Si te interesa ver cómo quedaría con tus propios productos, respóndeme y lo vemos sin compromiso.
 
 ### Mensaje B — Seguimiento a las 48 horas (breve y sin rogar)
-> Hola de nuevo. Te doy un toque rápido por si no pudiste abrir la demo del catálogo: `[ENLACE_DEMO_AQUI]`
+> Hola de nuevo. Te doy un toque rápido por si no pudiste abrir la demo del catálogo: `https://catalogo-digital.catalogosrd.workers.dev/c/mi-tienda/`
 >
 > Si esta semana quieres ordenar tu inventario antes del fin de semana para mandarle un solo enlace a tus clientes por WhatsApp e Instagram, me avisas y lo montamos en pocos días por **RD$ 6,500**.
 
 ### Mensaje C — Para negocios físicos locales en Santo Domingo Este (colmadones modernos, tiendas de tenis, relojerías, repuestos, perfumerías)
 > Buenas, saludos desde Santo Domingo Este. Quería mostrarte una herramienta práctica para tu negocio: un **catálogo digital rápido para celular** donde tus clientes ven tus precios actualizados, ofertas y lo que está disponible o agotado, y te piden directo por WhatsApp con un clic.
 >
-> Puedes probar un ejemplo real aquí: `[ENLACE_DEMO_AQUI]`
+> Puedes probar un ejemplo real aquí: `https://catalogo-digital.catalogosrd.workers.dev/c/mi-tienda/`
 >
 > Creación completa por **RD$ 6,500** (y mantenimiento mensual de **RD$ 500**). Si quieres tenerlo en el enlace de tu Instagram y en tus estados de WhatsApp, me escribes por aquí.
 
@@ -60,7 +60,7 @@
   > ¿Todavía mandas 20 fotos sueltas y precios por mensaje cada vez que te preguntan "a cómo está"?
   >
   > Ten tu propio **Catálogo Digital con pedido directo por WhatsApp**.
-  > Prueba la demo en vivo aquí: `[ENLACE_DEMO_AQUI]`
+  > Prueba la demo en vivo aquí: `https://catalogo-digital.catalogosrd.workers.dev/c/mi-tienda/`
   > Creación: **RD$ 6,500** · Mantenimiento: **RD$ 500/mes**. Escríbeme al DM o WhatsApp para montar el tuyo.
 
 ### Publicación 2 — Instagram Feed / Facebook Post
@@ -79,7 +79,7 @@
   > **Inversión única:** RD$ 6,500
   > **Mantenimiento y soporte en la nube:** RD$ 500/mes
   >
-  > Prueba nuestra demo real en el enlace o escríbenos por mensaje directo para cotizar tu tienda esta misma semana: `[ENLACE_DEMO_AQUI]`
+  > Prueba nuestra demo real en el enlace o escríbenos por mensaje directo para cotizar tu tienda esta misma semana: `https://catalogo-digital.catalogosrd.workers.dev/c/mi-tienda/`
 
 ### Publicación 3 — Facebook Marketplace / Grupos de Emprendedores RD
 - **Imagen a adjuntar:** `promo-portada-16x9.jpg` (y segunda foto `captura-real-desktop.png`).
@@ -89,7 +89,7 @@
   >
   > Entrego tu catálogo web profesional en la nube, rápido en cualquier celular, con tu logo, tus precios en RD$, ofertas destacadas, búsqueda de productos y pedido directo a tu WhatsApp personal o de empresa.
   >
-  > Demo real para que la pruebes tú mismo: `[ENLACE_DEMO_AQUI]`
+  > Demo real para que la pruebes tú mismo: `https://catalogo-digital.catalogosrd.workers.dev/c/mi-tienda/`
   > - Creación completa: RD$ 6,500 (pago único)
   > - Mantenimiento mensual: RD$ 500/mes
   > Escríbeme por mensaje para reservar tu fecha de entrega.
@@ -100,7 +100,7 @@
 
 ### Guion 1 — "Deja de mandar 15 fotos por chat" (Grabando pantalla del celular sobre la demo)
 - **0–3 s (Gancho en pantalla + voz):** *"Si vendes por WhatsApp y sigues mandando 15 fotos cada vez que te preguntan un precio, estás perdiendo tiempo y ventas."*
-- **4–12 s (Muestra en pantalla el logo, pieza destacada y categorías de `[ENLACE_DEMO_AQUI]`):** *"Mira qué diferente se ve cuando mandas un solo enlace: tu logo arriba, tus ofertas claras, filtro por categoría y buscador en segundos."*
+- **4–12 s (Muestra en pantalla el logo, pieza destacada y categorías de `https://catalogo-digital.catalogosrd.workers.dev/c/mi-tienda/`):** *"Mira qué diferente se ve cuando mandas un solo enlace: tu logo arriba, tus ofertas claras, filtro por categoría y buscador en segundos."*
 - **13–22 s (Toca "Pedir por WhatsApp" en la demo y muestra cómo abre el mensaje listo):** *"Cuando el cliente elige un producto y toca Pedir por WhatsApp, te llega el mensaje ya armado con el nombre, el código y el precio."*
 - **23–30 s (Cierre con oferta):** *"Montamos tu catálogo con tu marca por RD$ 6,500 pago único y RD$ 500 al mes. Escríbeme 'CATÁLOGO' y te mando el enlace para que lo pruebes."*
 

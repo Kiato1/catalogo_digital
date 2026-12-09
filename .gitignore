@@ -2,6 +2,7 @@ node_modules/
 .wrangler/
 public/c/
 public/data/
+admin-panel/analytics.json
 .dev.vars*
 .env*
 *.log

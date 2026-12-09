@@ -215,13 +215,25 @@ input {
   flex-shrink: 0;
 }
 
-.wa-label-desktop {
+.wa-label-responsive,
+.header-actions #business-whatsapp .btn-arrow {
   display: none;
 }
 
+.header-actions #business-whatsapp {
+  width: 44px;
+  padding: 0;
+}
+
 @media (min-width: 480px) {
-  .wa-label-desktop {
+  .wa-label-responsive,
+  .header-actions #business-whatsapp .btn-arrow {
     display: inline;
+  }
+
+  .header-actions #business-whatsapp {
+    width: auto;
+    padding: 10px 14px;
   }
 }
 

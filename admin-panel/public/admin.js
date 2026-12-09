@@ -1,12 +1,13 @@
-const MAX_IMAGE_BYTES = 240 * 1024;
-const MAX_CENTS = 99_999_999_999n;
-const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
+import {
+  COLOR_PALETTES,
+  HEX_COLOR_REGEX,
+  formatPrice as formatCents,
+  parsePesosToCents,
+  resolveAccentTheme
+} from '/assets/js/shared.js';
 
-const PALETTES = [
-  { id: 'obsidiana', name: 'Obsidiana', hex: '#171614' },
-  { id: 'bosque', name: 'Bosque', hex: '#1B4332' },
-  { id: 'marino', name: 'Marino', hex: '#1E3A5F' }
-];
+const MAX_IMAGE_BYTES = 240 * 1024;
+const PALETTES = COLOR_PALETTES;
 
 const state = {
   stores: [],
@@ -68,6 +69,7 @@ const els = {
   bizLogoPreview: document.getElementById('biz-logo-preview'),
   bizLogoFile: document.getElementById('biz-logo-file'),
   btnClearLogo: document.getElementById('btn-clear-logo'),
+  btnCleanupImages: document.getElementById('btn-cleanup-images'),
   newCategoryName: document.getElementById('new-category-name'),
   btnAddCategory: document.getElementById('btn-add-category'),
   categoriesList: document.getElementById('categories-list'),
@@ -128,6 +130,13 @@ const els = {
   pfCancel: document.getElementById('pf-cancel')
 };
 
+function formatCentsForInput(cents) {
+  if (cents === null || cents === undefined) return '';
+  const whole = Math.floor(cents / 100);
+  const rem = cents % 100;
+  return rem === 0 ? String(whole) : `${whole}.${String(rem).padStart(2, '0')}`;
+}
+
 function showToast(message, isError = false) {
   els.toastBanner.textContent = message;
   els.toastBanner.classList.toggle('is-error', isError);
@@ -155,55 +164,6 @@ async function apiRequest(url, options = {}) {
   return data;
 }
 
-function formatCents(cents, currencyCode = 'DOP') {
-  if (cents === 0) return 'Consultar precio';
-  const whole = Math.floor(cents / 100);
-  const rem = cents % 100;
-  const formattedWhole = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  if (currencyCode === 'USD') {
-    return `US$ ${formattedWhole}.${String(rem).padStart(2, '0')}`;
-  }
-  return rem === 0
-    ? `RD$ ${formattedWhole}`
-    : `RD$ ${formattedWhole}.${String(rem).padStart(2, '0')}`;
-}
-
-function formatCentsForInput(cents) {
-  if (cents === null || cents === undefined) return '';
-  const whole = Math.floor(cents / 100);
-  const rem = cents % 100;
-  return rem === 0 ? String(whole) : `${whole}.${String(rem).padStart(2, '0')}`;
-}
-
-function parsePesosToCents(rawInput, { allowEmpty = false } = {}) {
-  const cleaned = String(rawInput ?? '')
-    .trim()
-    .replace(/^(?:RD\$|US\$|\$)\s*/i, '')
-    .trim();
-
-  if (cleaned === '') {
-    if (allowEmpty) return { ok: true, value: null };
-    return { ok: false, error: 'Ingresa un precio numérico válido (usa 0 para "Consultar precio").' };
-  }
-
-  if (/^\d{1,},\d{2}$/.test(cleaned)) {
-    return { ok: false, error: 'Usa punto para centavos, ej. 3500.50 (la coma es solo para miles).' };
-  }
-
-  const match = cleaned.match(/^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/);
-  if (!match) {
-    return { ok: false, error: 'Formato inválido. Usa dígitos y punto decimal opcional (ej. 3500 o 3500.50).' };
-  }
-
-  const wholeStr = match[1].replaceAll(',', '');
-  const fracStr = (match[2] || '').padEnd(2, '0');
-  const centsBig = BigInt(wholeStr) * 100n + BigInt(fracStr);
-  if (centsBig > MAX_CENTS) {
-    return { ok: false, error: 'El monto supera el límite permitido.' };
-  }
-  return { ok: true, value: Number(centsBig) };
-}
-
 function slugifyName(name) {
   return String(name || '')
     .normalize('NFD')
@@ -214,28 +174,15 @@ function slugifyName(name) {
     .slice(0, 60);
 }
 
-function getRelativeLuminance(hex) {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-function getContrastRatio(l1, l2) {
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
-
 function updateContrastIndicator(hex) {
   if (!HEX_COLOR_REGEX.test(hex)) {
     els.bizContrastNote.textContent = 'Formato #RRGGBB inválido';
     return;
   }
-  const ratio = getContrastRatio(getRelativeLuminance(hex), getRelativeLuminance('#F3F2EE'));
-  els.bizContrastNote.textContent =
-    ratio >= 3.0
-      ? `Contraste ${ratio.toFixed(1)}:1 (óptimo)`
-      : `Contraste ${ratio.toFixed(1)}:1 (claro: el borde usa tono oscuro automático)`;
+  const theme = resolveAccentTheme(hex);
+  els.bizContrastNote.textContent = theme.uiSafeOnLight
+    ? `Contraste ${theme.contrastGround}:1 (óptimo · borde ${theme.lineColor})`
+    : `Contraste ${theme.contrastGround}:1 (claro · borde automático ${theme.lineColor})`;
 }
 
 function canvasToBlob(canvas, type, quality) {
@@ -1181,6 +1128,27 @@ function setupEvents() {
     state.activeCatalog.business.logo_url = '';
     els.bizLogoPreview.src = '/assets/img/placeholder.svg';
     setDirty(true);
+  });
+
+  els.btnCleanupImages.addEventListener('click', async () => {
+    if (!state.activeSlug) return;
+    if (state.isDirty) {
+      showToast('Guarda los cambios de la tienda primero para no borrar fotos recién asignadas.', true);
+      return;
+    }
+    try {
+      const res = await apiRequest(
+        `/api/stores/${encodeURIComponent(state.activeSlug)}/cleanup-images`,
+        { method: 'POST' }
+      );
+      showToast(
+        res.removed.length > 0
+          ? `Se eliminaron ${res.removed.length} foto(s) huérfana(s).`
+          : 'No hay fotos huérfanas sin usar en esta tienda.'
+      );
+    } catch (err) {
+      showToast(err.message, true);
+    }
   });
 
   els.btnAddCategory.addEventListener('click', () => {

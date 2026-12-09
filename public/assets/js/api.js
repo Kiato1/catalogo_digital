@@ -1,8 +1,7 @@
+import { ALLOWED_STATUSES, HEX_COLOR_REGEX, PHONE_REGEX, SLUG_REGEX } from './shared.js';
+
 const FALLBACK_IMAGE = '/assets/img/placeholder.svg';
-const ALLOWED_STATUSES = new Set(['available', 'out_of_stock', 'hidden']);
-const PHONE_REGEX = /^[1-9][0-9]{10,14}$/;
-const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
-const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const catalogPromiseCache = new Map();
 
 /**
  * Comprueba que una URL de imagen apunte únicamente a un recurso local seguro bajo /assets/img/.
@@ -153,40 +152,54 @@ export function sanitizeCatalog(raw) {
  * @param {string} slug
  * @returns {Promise<{ ok: true, data: object } | { ok: false, errorType: 'not_found' | 'network' | 'invalid_data' }>}
  */
-export async function fetchCatalog(slug) {
+export function fetchCatalog(slug) {
   if (!SLUG_REGEX.test(slug)) {
-    return { ok: false, errorType: 'not_found' };
+    return Promise.resolve({ ok: false, errorType: 'not_found' });
   }
 
-  let response;
-  try {
-    response = await fetch(`/data/${encodeURIComponent(slug)}.json`, {
-      headers: { Accept: 'application/json' }
-    });
-  } catch {
-    return { ok: false, errorType: 'network' };
+  if (catalogPromiseCache.has(slug)) {
+    return catalogPromiseCache.get(slug);
   }
 
-  const contentType = (response.headers.get('content-type') || '').toLowerCase();
-  if (response.status === 404 || !contentType.includes('application/json')) {
-    return { ok: false, errorType: 'not_found' };
-  }
+  const requestPromise = (async () => {
+    let response;
+    try {
+      response = await fetch(`/data/${encodeURIComponent(slug)}.json`, {
+        headers: { Accept: 'application/json' }
+      });
+    } catch {
+      return { ok: false, errorType: 'network' };
+    }
 
-  if (!response.ok) {
-    return { ok: false, errorType: 'network' };
-  }
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (response.status === 404 || !contentType.includes('application/json')) {
+      return { ok: false, errorType: 'not_found' };
+    }
 
-  let rawJson;
-  try {
-    rawJson = await response.json();
-  } catch {
-    return { ok: false, errorType: 'invalid_data' };
-  }
+    if (!response.ok) {
+      return { ok: false, errorType: 'network' };
+    }
 
-  const sanitized = sanitizeCatalog(rawJson);
-  if (!sanitized) {
-    return { ok: false, errorType: 'invalid_data' };
-  }
+    let rawJson;
+    try {
+      rawJson = await response.json();
+    } catch {
+      return { ok: false, errorType: 'invalid_data' };
+    }
 
-  return { ok: true, data: sanitized };
+    const sanitized = sanitizeCatalog(rawJson);
+    if (!sanitized) {
+      return { ok: false, errorType: 'invalid_data' };
+    }
+
+    return { ok: true, data: sanitized };
+  })().then((result) => {
+    if (!result.ok) {
+      catalogPromiseCache.delete(slug);
+    }
+    return result;
+  });
+
+  catalogPromiseCache.set(slug, requestPromise);
+  return requestPromise;
 }

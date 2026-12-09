@@ -2,56 +2,43 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {
+  ALLOWED_STATUSES,
+  COLOR_PALETTES,
+  HEX_COLOR_REGEX,
+  MAX_CENTS,
+  MAX_IMAGE_BYTES,
+  PHONE_REGEX,
+  RESERVED_SLUGS,
+  SLUG_REGEX,
+  WINDOWS_RESERVED_NAMES,
+  formatPrice as formatCents,
+  getContrastRatio,
+  getRelativeLuminance,
+  isValidSlug,
+  normalizeText,
+  parsePesosToCents,
+  resolveAccentTheme
+} from '../../public/assets/js/shared.js';
 
-export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const RESERVED_SLUGS = new Set([
-  'admin',
-  'api',
-  'app',
-  'assets',
-  'c',
-  'data',
-  'health',
-  'index',
-  'login',
-  'p',
-  'robots',
-  'sitemap',
-  'static',
-  'www'
-]);
-export const WINDOWS_RESERVED_NAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
-export const PHONE_REGEX = /^[1-9][0-9]{10,14}$/;
-export const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
-export const ALLOWED_STATUSES = new Set(['available', 'out_of_stock', 'hidden']);
-export const MAX_IMAGE_BYTES = 250 * 1024; // 256,000 bytes (250 KB)
-export const MAX_CENTS = 99_999_999_999n;
-
-export const COLOR_PALETTES = [
-  { id: 'obsidiana', name: 'Obsidiana', hex: '#171614' },
-  { id: 'bosque', name: 'Bosque', hex: '#1B4332' },
-  { id: 'marino', name: 'Marino', hex: '#1E3A5F' }
-];
-
-export function isValidSlug(slug) {
-  return (
-    typeof slug === 'string' &&
-    slug.length >= 3 &&
-    slug.length <= 60 &&
-    SLUG_REGEX.test(slug) &&
-    !RESERVED_SLUGS.has(slug) &&
-    !WINDOWS_RESERVED_NAMES.test(slug)
-  );
-}
-
-export function normalizeText(value) {
-  return String(value || '')
-    .replace(/[\u00A0\u202F]/g, ' ')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
+export {
+  ALLOWED_STATUSES,
+  COLOR_PALETTES,
+  HEX_COLOR_REGEX,
+  MAX_CENTS,
+  MAX_IMAGE_BYTES,
+  PHONE_REGEX,
+  RESERVED_SLUGS,
+  SLUG_REGEX,
+  WINDOWS_RESERVED_NAMES,
+  formatCents,
+  getContrastRatio,
+  getRelativeLuminance,
+  isValidSlug,
+  normalizeText,
+  parsePesosToCents,
+  resolveAccentTheme
+};
 
 export function resolveSafeChildPath(baseDir, untrustedRelPath) {
   if (typeof untrustedRelPath !== 'string' || untrustedRelPath.includes('\0') || untrustedRelPath.includes('\\')) {
@@ -278,85 +265,6 @@ export function validateCatalogPayload(data, expectedSlug, publicDir) {
   });
 
   return errors;
-}
-
-export function parsePesosToCents(rawInput, { allowEmpty = false } = {}) {
-  const cleaned = String(rawInput ?? '')
-    .trim()
-    .replace(/^(?:RD\$|US\$|\$)\s*/i, '')
-    .trim();
-
-  if (cleaned === '') {
-    if (allowEmpty) {
-      return { ok: true, value: null };
-    }
-    return { ok: false, error: 'Ingresa un precio numérico válido (usa 0 para "Consultar precio").' };
-  }
-
-  if (/^\d{1,},\d{2}$/.test(cleaned)) {
-    return { ok: false, error: 'Usa punto para centavos, ej. 3500.50 (la coma se usa solo para miles).' };
-  }
-
-  const match = cleaned.match(/^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/);
-  if (!match) {
-    return {
-      ok: false,
-      error: 'Formato de precio inválido. Usa dígitos sin signos y punto para hasta 2 decimales (ej. 3500 o 3500.50).'
-    };
-  }
-
-  const wholeStr = match[1].replaceAll(',', '');
-  const fracStr = (match[2] || '').padEnd(2, '0');
-  const centsBig = BigInt(wholeStr) * 100n + BigInt(fracStr);
-
-  if (centsBig > MAX_CENTS) {
-    return { ok: false, error: 'El monto supera el límite máximo permitido.' };
-  }
-
-  return { ok: true, value: Number(centsBig) };
-}
-
-export function formatCents(cents, currencyCode = 'DOP') {
-  if (cents === 0) return 'Consultar precio';
-  const whole = Math.floor(cents / 100);
-  const rem = cents % 100;
-  const formattedWhole = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  if (currencyCode === 'USD') {
-    return `US$ ${formattedWhole}.${String(rem).padStart(2, '0')}`;
-  }
-  return rem === 0
-    ? `RD$ ${formattedWhole}`
-    : `RD$ ${formattedWhole}.${String(rem).padStart(2, '0')}`;
-}
-
-export function getRelativeLuminance(hex) {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-export function getContrastRatio(l1, l2) {
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
-export function resolveAccentTheme(hex) {
-  const cleanHex = HEX_COLOR_REGEX.test(hex || '') ? hex : '#171614';
-  const accentLum = getRelativeLuminance(cleanHex);
-  const darkHex = '#171614';
-  const lightHex = '#F3F2EE';
-  const contrastDark = getContrastRatio(accentLum, getRelativeLuminance(darkHex));
-  const contrastLight = getContrastRatio(accentLum, getRelativeLuminance(lightHex));
-  const contrastGround = getContrastRatio(accentLum, getRelativeLuminance('#F3F2EE'));
-  return {
-    cleanHex,
-    textColor: contrastDark >= contrastLight ? darkHex : lightHex,
-    contrastGround: Number(contrastGround.toFixed(2)),
-    uiSafeOnLight: contrastGround >= 3.0
-  };
 }
 
 export function detectImageKind(buffer) {

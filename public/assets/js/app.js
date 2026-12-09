@@ -1,8 +1,11 @@
 import { fetchCatalog } from './api.js';
+import { SLUG_REGEX, formatPrice, normalizeText } from './shared.js';
+
+export { formatPrice };
 
 const FALLBACK_IMAGE = '/assets/img/placeholder.svg';
-const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CATALOG_PATH_REGEX = /^\/c\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+let modalEventsInitialized = false;
 
 const state = {
   catalog: null,
@@ -56,41 +59,6 @@ const els = {
   footerText: document.getElementById('footer-text'),
   footerWhatsapp: document.getElementById('footer-whatsapp')
 };
-
-/**
- * Formatea centavos enteros a moneda legible sin usar decimales flotantes.
- * @param {number} priceCents
- * @param {'DOP' | 'USD'} currencyCode
- * @returns {string}
- */
-export function formatPrice(priceCents, currencyCode) {
-  if (priceCents === 0) {
-    return 'Consultar precio';
-  }
-
-  const whole = Math.floor(priceCents / 100);
-  const cents = priceCents % 100;
-  const formattedWhole = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-
-  if (currencyCode === 'USD') {
-    const paddedCents = String(cents).padStart(2, '0');
-    return `US$ ${formattedWhole}.${paddedCents}`;
-  }
-
-  if (cents === 0) {
-    return `RD$ ${formattedWhole}`;
-  }
-  const paddedCents = String(cents).padStart(2, '0');
-  return `RD$ ${formattedWhole}.${paddedCents}`;
-}
-
-function normalizeText(value) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
 
 function getInitials(name) {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -300,9 +268,15 @@ function openProductModal(product, business) {
     els.modalCta.textContent = isOut ? 'Agotado' : 'WhatsApp no disponible';
   }
 
+  if (els.modal) {
+    els.modal.dataset.productId = String(product.id);
+  }
   if (typeof els.modal.showModal === 'function') {
     els.modal.showModal();
   }
+  window.dispatchEvent(
+    new CustomEvent('catalog:modal-opened', { detail: { productId: String(product.id) } })
+  );
 }
 
 function renderFeaturedDrop(visibleProducts) {
@@ -311,8 +285,11 @@ function renderFeaturedDrop(visibleProducts) {
 
   if (!featured || isFiltered) {
     els.featuredDrop.hidden = true;
+    delete els.featuredDrop.dataset.productId;
     return;
   }
+
+  els.featuredDrop.dataset.productId = String(featured.id);
 
   const business = state.catalog.business;
   const formattedPrice = formatPrice(featured.price_cents, business.currency_code);
@@ -413,6 +390,7 @@ function createProductCard(product, business, index) {
 
   const article = document.createElement('article');
   article.className = isOutOfStock ? 'product-card is-out-of-stock' : 'product-card';
+  article.dataset.productId = String(product.id);
 
   const media = document.createElement('div');
   media.className = 'product-media';
@@ -577,10 +555,14 @@ function renderProducts(visibleProducts) {
     fragment.appendChild(createProductCard(product, state.catalog.business, idx));
   });
   els.productGrid.appendChild(fragment);
+  window.dispatchEvent(
+    new CustomEvent('catalog:rendered', { detail: { slug: state.catalog.business.slug } })
+  );
 }
 
 function setupModalEvents() {
-  if (!els.modal) return;
+  if (!els.modal || modalEventsInitialized) return;
+  modalEventsInitialized = true;
   els.modalClose.addEventListener('click', () => els.modal.close());
   els.modal.addEventListener('click', (event) => {
     if (event.target === els.modal) {

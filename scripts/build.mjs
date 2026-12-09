@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolveAccentTheme } from '../public/assets/js/shared.js';
 
 const ROOT_DIR = process.cwd();
 const TEMPLATE_PATH = path.join(ROOT_DIR, 'templates', 'catalog.html');
@@ -20,33 +21,6 @@ function escapeHtml(value) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
-}
-
-function getRelativeLuminance(hex) {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-function getContrastRatio(l1, l2) {
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
-function resolveAccentTheme(hex) {
-  const cleanHex = /^#[0-9a-fA-F]{6}$/.test(hex || '') ? hex : '#171614';
-  const accentLum = getRelativeLuminance(cleanHex);
-  const darkHex = '#171614';
-  const lightHex = '#F3F2EE';
-  const contrastWithDark = getContrastRatio(accentLum, getRelativeLuminance(darkHex));
-  const contrastWithLight = getContrastRatio(accentLum, getRelativeLuminance(lightHex));
-  const textColor = contrastWithDark >= contrastWithLight ? darkHex : lightHex;
-  // Indicadores y bordes sobre el fondo claro necesitan al menos 3:1 (WCAG 1.4.11).
-  const lineColor = contrastWithLight >= 3 ? cleanHex : darkHex;
-  return { cleanHex, textColor, lineColor };
 }
 
 const PUBLIC_BUSINESS_FIELDS = [
@@ -103,7 +77,7 @@ function resolveSiteUrl() {
     if (required) {
       console.error(
         'Falta SITE_URL. Defínela antes de desplegar, por ejemplo en PowerShell:\n' +
-          '  $env:SITE_URL = "https://catalogo-digital.TU-SUBDOMINIO.workers.dev"; npm run deploy'
+          '  $env:SITE_URL = "https://catalogo-digital.mi-cuenta.workers.dev"; npm run deploy'
       );
       process.exit(1);
     }
@@ -112,6 +86,13 @@ function resolveSiteUrl() {
 
   if (!/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(siteUrl)) {
     console.error(`SITE_URL ("${siteUrl}") debe ser un origen https sin ruta, por ejemplo https://mitienda.com`);
+    process.exit(1);
+  }
+
+  if (/tu[-_]?subdominio|ejemplo|example\.com/i.test(siteUrl)) {
+    console.error(
+      `SITE_URL ("${siteUrl}") parece una URL de ejemplo/placeholder. Usa tu dominio real de Cloudflare o propio.`
+    );
     process.exit(1);
   }
   return siteUrl;

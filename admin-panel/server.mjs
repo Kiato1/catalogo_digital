@@ -408,6 +408,41 @@ async function serveStaticFile(res, filePath, { isAdminHtml = false, isStoreHtml
   res.end(buf);
 }
 
+function collectReferencedImages(catalog, slug) {
+  const prefix = `/assets/img/${slug}/`;
+  const urls = new Set();
+  if (typeof catalog?.business?.logo_url === 'string' && catalog.business.logo_url.startsWith(prefix)) {
+    urls.add(catalog.business.logo_url);
+  }
+  for (const prod of catalog?.products || []) {
+    if (typeof prod?.image_url === 'string' && prod.image_url.startsWith(prefix)) {
+      urls.add(prod.image_url);
+    }
+  }
+  return urls;
+}
+
+async function cleanupRemovedImages(slug, oldUrls, newUrls) {
+  const storeImgDir = path.join(PUBLIC_DIR, 'assets', 'img', slug);
+  const prefix = `/assets/img/${slug}/`;
+  const removed = [];
+
+  for (const url of oldUrls) {
+    if (newUrls.has(url) || !url.startsWith(prefix)) continue;
+    const rel = url.slice(prefix.length);
+    const safePath = resolveSafeChildPath(storeImgDir, rel);
+    if (!safePath) continue;
+    try {
+      await fsp.unlink(safePath);
+      removed.push(url);
+    } catch {
+      // Ignorar si ya no existía en disco
+    }
+  }
+
+  return removed;
+}
+
 async function handleImageUpload(req, res, slug, kind) {
   const targetImgDir = path.join(PUBLIC_DIR, 'assets', 'img', slug);
   await fsp.mkdir(targetImgDir, { recursive: true });
@@ -603,6 +638,40 @@ async function handleApi(req, res, urlObj) {
     return;
   }
 
+  const storeCleanupMatch = pathname.match(/^\/api\/stores\/([^/]+)\/cleanup-images$/);
+  if (method === 'POST' && storeCleanupMatch) {
+    const slug = storeCleanupMatch[1];
+    if (!isValidSlug(slug) || !fs.existsSync(path.join(DATA_DIR, `${slug}.json`))) {
+      sendJson(res, 404, { ok: false, error: 'Tienda no encontrada.' });
+      return;
+    }
+
+    const result = await catalogQueue(async () => {
+      const { catalog } = await readStoreFile(slug);
+      const activeUrls = collectReferencedImages(catalog, slug);
+      const storeImgDir = path.join(PUBLIC_DIR, 'assets', 'img', slug);
+      const removed = [];
+
+      if (fs.existsSync(storeImgDir)) {
+        const files = await fsp.readdir(storeImgDir, { withFileTypes: true });
+        for (const entry of files) {
+          if (!entry.isFile()) continue;
+          const url = `/assets/img/${slug}/${entry.name}`;
+          if (activeUrls.has(url)) continue;
+          const safePath = resolveSafeChildPath(storeImgDir, entry.name);
+          if (!safePath) continue;
+          await fsp.unlink(safePath);
+          removed.push(url);
+        }
+      }
+
+      return { ok: true, removed };
+    });
+
+    sendJson(res, 200, result);
+    return;
+  }
+
   const storeImgMatch = pathname.match(/^\/api\/stores\/([^/]+)\/images$/);
   if (method === 'POST' && storeImgMatch) {
     const slug = storeImgMatch[1];
@@ -665,7 +734,11 @@ async function handleApi(req, res, urlObj) {
           return { status: 400, payload: { ok: false, error: errors[0], errors } };
         }
 
+        const oldUrls = collectReferencedImages(current.catalog, slug);
+        const newUrls = collectReferencedImages(payload, slug);
+
         await writeFileAtomic(filePath, `${JSON.stringify(payload, null, 2)}\n`);
+        const removedImages = await cleanupRemovedImages(slug, oldUrls, newUrls);
         const updated = await readStoreFile(slug);
         return {
           status: 200,
@@ -673,7 +746,8 @@ async function handleApi(req, res, urlObj) {
             ok: true,
             rev: updated.rev,
             needsBuild: updated.needsBuild,
-            catalog: updated.catalog
+            catalog: updated.catalog,
+            removed_images: removedImages
           }
         };
       });

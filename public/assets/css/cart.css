@@ -50,10 +50,6 @@
   .header-actions {
     gap: 6px;
   }
-
-  .header-actions #business-whatsapp {
-    padding-inline: 10px;
-  }
 }
 
 /* Botones de carrito inyectados sin alterar styles.css */
