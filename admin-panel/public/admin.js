@@ -3,6 +3,7 @@ import {
   HEX_COLOR_REGEX,
   formatOptionsTextarea,
   formatPrice as formatCents,
+  normalizeWhatsAppPhone,
   parseOptionsTextarea,
   parsePesosToCents,
   resolveAccentTheme
@@ -60,6 +61,7 @@ const els = {
   productsList: document.getElementById('products-list'),
   bizName: document.getElementById('biz-name'),
   bizPhone: document.getElementById('biz-phone'),
+  bizPhoneHint: document.getElementById('biz-phone-hint'),
   bizCurrency: document.getElementById('biz-currency'),
   bizLocation: document.getElementById('biz-location'),
   bizHours: document.getElementById('biz-hours'),
@@ -107,6 +109,7 @@ const els = {
   nsName: document.getElementById('ns-name'),
   nsSlug: document.getElementById('ns-slug'),
   nsPhone: document.getElementById('ns-phone'),
+  nsPhoneHint: document.getElementById('ns-phone-hint'),
   nsCurrency: document.getElementById('ns-currency'),
   nsLocation: document.getElementById('ns-location'),
   nsHours: document.getElementById('ns-hours'),
@@ -568,10 +571,37 @@ function renderCategoriesList() {
   }
 }
 
+function updatePhoneHint(inputEl, hintEl) {
+  if (!inputEl || !hintEl) return null;
+  const raw = inputEl.value.trim();
+  if (!raw) {
+    hintEl.textContent = '';
+    hintEl.classList.remove('is-error', 'is-valid');
+    hintEl.hidden = true;
+    return null;
+  }
+
+  const parsed = normalizeWhatsAppPhone(raw);
+  hintEl.hidden = false;
+  if (parsed.ok) {
+    const suffix = parsed.note ? ` · ${parsed.note}` : '';
+    hintEl.textContent = `✓ ${parsed.formatted} · ${parsed.countryLabel}${suffix} (WhatsApp: ${parsed.digits})`;
+    hintEl.classList.remove('is-error');
+    hintEl.classList.add('is-valid');
+  } else {
+    hintEl.textContent = parsed.error;
+    hintEl.classList.remove('is-valid');
+    hintEl.classList.add('is-error');
+  }
+  return parsed;
+}
+
 function renderSettingsTab() {
   const b = state.activeCatalog.business;
+  const parsedPhone = normalizeWhatsAppPhone(b.whatsapp_phone || '');
   els.bizName.value = b.name || '';
-  els.bizPhone.value = b.whatsapp_phone || '';
+  els.bizPhone.value = parsedPhone.ok ? parsedPhone.formatted : b.whatsapp_phone || '';
+  updatePhoneHint(els.bizPhone, els.bizPhoneHint);
   els.bizCurrency.value = b.currency_code || 'DOP';
   els.bizLocation.value = b.location_text || '';
   els.bizHours.value = b.hours_text || '';
@@ -620,9 +650,19 @@ async function openStoreView(slug) {
 async function saveActiveStore() {
   hideToast();
   if (!state.activeCatalog) return;
+  const phoneParsed = normalizeWhatsAppPhone(els.bizPhone.value);
+  if (!phoneParsed.ok) {
+    updatePhoneHint(els.bizPhone, els.bizPhoneHint);
+    showToast(phoneParsed.error, true);
+    els.bizPhone.focus();
+    return;
+  }
+
   const b = state.activeCatalog.business;
   b.name = els.bizName.value.trim();
-  b.whatsapp_phone = els.bizPhone.value.trim();
+  b.whatsapp_phone = phoneParsed.digits;
+  els.bizPhone.value = phoneParsed.formatted;
+  updatePhoneHint(els.bizPhone, els.bizPhoneHint);
   b.currency_code = els.bizCurrency.value;
   b.location_text = els.bizLocation.value.trim();
   b.hours_text = els.bizHours.value.trim();
@@ -1102,6 +1142,16 @@ function setupEvents() {
     input.addEventListener('input', () => setDirty(true));
   }
 
+  els.bizPhone.addEventListener('input', () => {
+    updatePhoneHint(els.bizPhone, els.bizPhoneHint);
+  });
+  els.bizPhone.addEventListener('blur', () => {
+    const parsed = updatePhoneHint(els.bizPhone, els.bizPhoneHint);
+    if (parsed?.ok) {
+      els.bizPhone.value = parsed.formatted;
+    }
+  });
+
   els.bizAccentPicker.addEventListener('input', () => {
     els.bizAccentHex.value = els.bizAccentPicker.value.toUpperCase();
     state.activeCatalog.business.accent_color = els.bizAccentHex.value;
@@ -1187,10 +1237,21 @@ function setupEvents() {
     state.slugManuallyEdited = false;
     els.newStoreForm.reset();
     els.nsError.hidden = true;
+    updatePhoneHint(els.nsPhone, els.nsPhoneHint);
     els.newStoreDialog.showModal();
   });
   els.newStoreClose.addEventListener('click', () => els.newStoreDialog.close());
   els.nsCancel.addEventListener('click', () => els.newStoreDialog.close());
+
+  els.nsPhone.addEventListener('input', () => {
+    updatePhoneHint(els.nsPhone, els.nsPhoneHint);
+  });
+  els.nsPhone.addEventListener('blur', () => {
+    const parsed = updatePhoneHint(els.nsPhone, els.nsPhoneHint);
+    if (parsed?.ok) {
+      els.nsPhone.value = parsed.formatted;
+    }
+  });
 
   els.nsName.addEventListener('input', () => {
     if (!state.slugManuallyEdited) {
@@ -1204,6 +1265,15 @@ function setupEvents() {
   els.newStoreForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     els.nsError.hidden = true;
+    const phoneParsed = normalizeWhatsAppPhone(els.nsPhone.value);
+    if (!phoneParsed.ok) {
+      updatePhoneHint(els.nsPhone, els.nsPhoneHint);
+      els.nsError.textContent = phoneParsed.error;
+      els.nsError.hidden = false;
+      els.nsPhone.focus();
+      return;
+    }
+    els.nsPhone.value = phoneParsed.formatted;
     try {
       const res = await apiRequest('/api/stores', {
         method: 'POST',
@@ -1211,7 +1281,7 @@ function setupEvents() {
         body: JSON.stringify({
           name: els.nsName.value.trim(),
           slug: els.nsSlug.value.trim().toLowerCase(),
-          whatsapp_phone: els.nsPhone.value.trim(),
+          whatsapp_phone: phoneParsed.digits,
           currency_code: els.nsCurrency.value,
           location_text: els.nsLocation.value.trim(),
           hours_text: els.nsHours.value.trim(),

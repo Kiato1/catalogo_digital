@@ -19,6 +19,7 @@ import {
   getIsoWeekFromLocalDate,
   isValidSlug,
   listRecentWeeks,
+  normalizeWhatsAppPhone,
   parseWhatsAppOrder,
   resolveAccentTheme,
   resolveSafeChildPath,
@@ -595,7 +596,11 @@ async function handleApi(req, res, urlObj) {
       }
 
       const name = String(body.name || '').trim();
-      const whatsappPhone = String(body.whatsapp_phone || '').trim();
+      const phoneParsed = normalizeWhatsAppPhone(body.whatsapp_phone);
+      if (!phoneParsed.ok) {
+        return { status: 400, payload: { ok: false, error: phoneParsed.error } };
+      }
+      const whatsappPhone = phoneParsed.digits;
       const currencyCode = body.currency_code === 'USD' ? 'USD' : 'DOP';
       const accentColor = HEX_COLOR_REGEX.test(body.accent_color || '') ? body.accent_color : '#171614';
 
@@ -719,6 +724,14 @@ async function handleApi(req, res, urlObj) {
               error: 'El archivo cambió en disco fuera del panel. Recarga la tienda antes de guardar.'
             }
           };
+        }
+
+        if (payload && payload.business && typeof payload.business === 'object') {
+          const phoneParsed = normalizeWhatsAppPhone(payload.business.whatsapp_phone);
+          if (!phoneParsed.ok) {
+            return { status: 400, payload: { ok: false, error: phoneParsed.error } };
+          }
+          payload.business.whatsapp_phone = phoneParsed.digits;
         }
 
         if (payload && Array.isArray(payload.products)) {

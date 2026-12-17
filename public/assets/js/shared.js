@@ -17,6 +17,162 @@ export const RESERVED_SLUGS = new Set([
 ]);
 export const WINDOWS_RESERVED_NAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 export const PHONE_REGEX = /^[1-9][0-9]{10,14}$/;
+
+const DR_AREA_CODES = new Set(['809', '829', '849']);
+const PR_AREA_CODES = new Set(['787', '939']);
+const COUNTRY_LABELS = [
+  ['507', 'Panamá (+507)'],
+  ['506', 'Costa Rica (+506)'],
+  ['503', 'El Salvador (+503)'],
+  ['502', 'Guatemala (+502)'],
+  ['504', 'Honduras (+504)'],
+  ['505', 'Nicaragua (+505)'],
+  ['593', 'Ecuador (+593)'],
+  ['591', 'Bolivia (+591)'],
+  ['595', 'Paraguay (+595)'],
+  ['598', 'Uruguay (+598)'],
+  ['33', 'Francia (+33)'],
+  ['34', 'España (+34)'],
+  ['57', 'Colombia (+57)'],
+  ['52', 'México (+52)'],
+  ['58', 'Venezuela (+58)'],
+  ['54', 'Argentina (+54)'],
+  ['56', 'Chile (+56)'],
+  ['51', 'Perú (+51)'],
+  ['55', 'Brasil (+55)'],
+  ['44', 'Reino Unido (+44)'],
+  ['39', 'Italia (+39)'],
+  ['49', 'Alemania (+49)']
+];
+
+function detectCountryLabel(digits) {
+  if (digits.startsWith('1') && digits.length === 11) {
+    const area = digits.slice(1, 4);
+    if (DR_AREA_CODES.has(area)) return 'Rep. Dom. (+1)';
+    if (PR_AREA_CODES.has(area)) return 'Puerto Rico (+1)';
+    return 'EE. UU. / Canadá (+1)';
+  }
+  for (const [prefix, label] of COUNTRY_LABELS) {
+    if (digits.startsWith(prefix)) return label;
+  }
+  return 'Internacional';
+}
+
+function formatNormalizedPhone(digits) {
+  if (digits.startsWith('1') && digits.length === 11) {
+    return `+1 ${digits.slice(1, 4)}-${digits.slice(4, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.startsWith('33') && digits.length === 11) {
+    return `+33 ${digits.slice(2, 3)} ${digits.slice(3, 5)} ${digits.slice(5, 7)} ${digits.slice(7, 9)} ${digits.slice(9, 11)}`;
+  }
+  for (const [prefix] of COUNTRY_LABELS) {
+    if (digits.startsWith(prefix)) {
+      return `+${prefix} ${digits.slice(prefix.length)}`;
+    }
+  }
+  return `+${digits}`;
+}
+
+export function normalizeWhatsAppPhone(rawInput) {
+  let raw = String(rawInput ?? '').trim();
+  if (!raw) {
+    return {
+      ok: false,
+      digits: '',
+      error: 'Ingresa un número de WhatsApp (ej. +1 (809) 555-1234 o 8095551234).'
+    };
+  }
+
+  const waLinkMatch = raw.match(/(?:wa\.me\/|phone=)(\+?\d[\d\s().-]{7,})/i);
+  if (waLinkMatch) {
+    raw = waLinkMatch[1];
+  }
+
+  const strippedRaw = raw.replace(/^[\u200E\u200F\u202A-\u202E\s]+/, '');
+  const hasExplicitPlus = strippedRaw.startsWith('+');
+  let digits = strippedRaw.replace(/\D+/g, '');
+  let hasExplicitIntlPrefix = hasExplicitPlus;
+
+  if (!hasExplicitPlus && digits.startsWith('00') && digits.length > 10) {
+    digits = digits.slice(2);
+    hasExplicitIntlPrefix = true;
+  }
+
+  let autoCorrected = false;
+  let note = '';
+
+  // Rep. Dom. / Puerto Rico / NANP (EE. UU. y Canadá) de 10 dígitos sin el 1 inicial
+  if (digits.length === 10 && /^[2-9]\d{2}[2-9]\d{6}$/.test(digits)) {
+    const area = digits.slice(0, 3);
+    if (DR_AREA_CODES.has(area)) {
+      digits = `1${digits}`;
+      autoCorrected = true;
+      note = 'Se agregó +1 automáticamente (Rep. Dom.)';
+    } else if (PR_AREA_CODES.has(area)) {
+      digits = `1${digits}`;
+      autoCorrected = true;
+      note = 'Se agregó +1 automáticamente (Puerto Rico)';
+    } else if (!hasExplicitIntlPrefix) {
+      digits = `1${digits}`;
+      autoCorrected = true;
+      note = 'Se agregó +1 automáticamente (EE. UU. / Canadá)';
+    }
+  }
+
+  // Francia escrito como +33 (0)6 XX XX XX XX o 3306...
+  if (/^330[1-9]\d{8}$/.test(digits)) {
+    digits = `33${digits.slice(3)}`;
+    autoCorrected = true;
+    note = 'Se quitó el 0 inicial después de +33 (Francia)';
+  }
+
+  if (digits.startsWith('1')) {
+    if (digits.length < 11) {
+      const missing = 11 - digits.length;
+      return {
+        ok: false,
+        digits,
+        error: `Falta${missing === 1 ? '' : 'n'} ${missing} dígito${missing === 1 ? '' : 's'}: un número +1 (RD / EE. UU.) debe tener 11 dígitos en total (ej. +1 809 555 1234).`
+      };
+    }
+    if (digits.length > 11) {
+      const extra = digits.length - 11;
+      return {
+        ok: false,
+        digits,
+        error: `Sobra${extra === 1 ? '' : 'n'} ${extra} dígito${extra === 1 ? '' : 's'}: un número +1 (RD / EE. UU.) debe tener exactamente 11 dígitos.`
+      };
+    }
+  }
+
+  if (digits.startsWith('33') && digits.length !== 11) {
+    return {
+      ok: false,
+      digits,
+      error: `Un número de Francia (+33) debe tener 11 dígitos en total (ej. +33 6 12 34 56 78); recibimos ${digits.length}.`
+    };
+  }
+
+  if (!PHONE_REGEX.test(digits)) {
+    return {
+      ok: false,
+      digits,
+      error:
+        digits.length < 11
+          ? `Número incompleto (${digits.length} dígitos). Incluye el código de país o usa 10 dígitos para RD/EE. UU. (ej. 809-555-1234 o +33 6 12 34 56 78).`
+          : 'Número demasiado largo o formato inválido (debe tener entre 11 y 15 dígitos con código de país).'
+    };
+  }
+
+  return {
+    ok: true,
+    digits,
+    formatted: formatNormalizedPhone(digits),
+    countryLabel: detectCountryLabel(digits),
+    autoCorrected,
+    note
+  };
+}
 export const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 export const ALLOWED_STATUSES = new Set(['available', 'out_of_stock', 'hidden']);
 export const MAX_IMAGE_BYTES = 250 * 1024; // 256,000 bytes (250 KB)

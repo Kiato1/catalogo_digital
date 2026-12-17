@@ -13,6 +13,7 @@ import {
   formatPrice,
   formatVariantText,
   isValidSlug,
+  normalizeWhatsAppPhone,
   parseOptionsTextarea,
   parsePesosToCents,
   resolveAccentTheme,
@@ -240,4 +241,55 @@ test('Variantes talla/color: sanitizacion, clave de carrito, mensaje WhatsApp y 
   assert.equal(parsedOrder.items[0].matched, true);
   assert.equal(parsedOrder.items[0].product_id, 1);
   assert.equal(parsedOrder.items[1].qty, 2);
+});
+
+test('normalizeWhatsAppPhone limpia formatos copiados, agrega +1 RD/EEUU, corrige +33 Francia y reporta errores claros', () => {
+  // Copiado de WhatsApp con caracteres Unicode invisibles, +, parentesis y guiones
+  const copiedRd = normalizeWhatsAppPhone('\u200E+1 (829) 994-8290');
+  assert.equal(copiedRd.ok, true);
+  assert.equal(copiedRd.digits, '18299948290');
+  assert.equal(copiedRd.formatted, '+1 829-994-8290');
+  assert.equal(copiedRd.countryLabel, 'Rep. Dom. (+1)');
+
+  // RD escrito sin 1 (10 digitos)
+  const localRd = normalizeWhatsAppPhone('809 555-1234');
+  assert.equal(localRd.ok, true);
+  assert.equal(localRd.digits, '18095551234');
+  assert.equal(localRd.autoCorrected, true);
+
+  // EEUU 10 digitos sin 1
+  const localUs = normalizeWhatsAppPhone('(305) 555-1234');
+  assert.equal(localUs.ok, true);
+  assert.equal(localUs.digits, '13055551234');
+  assert.equal(localUs.countryLabel, 'EE. UU. / Canadá (+1)');
+  assert.equal(localUs.autoCorrected, true);
+
+  // Francia con +, con 00 y con el (0) intermedio tipico
+  const frPlus = normalizeWhatsAppPhone('+33 6 12 34 56 78');
+  assert.equal(frPlus.ok, true);
+  assert.equal(frPlus.digits, '33612345678');
+  assert.equal(frPlus.countryLabel, 'Francia (+33)');
+
+  const frTrunkZero = normalizeWhatsAppPhone('+33 (0)6 12 34 56 78');
+  assert.equal(frTrunkZero.ok, true);
+  assert.equal(frTrunkZero.digits, '33612345678');
+  assert.equal(frTrunkZero.autoCorrected, true);
+
+  const fr00 = normalizeWhatsAppPhone('0033 6 12 34 56 78');
+  assert.equal(fr00.ok, true);
+  assert.equal(fr00.digits, '33612345678');
+
+  // Enlace wa.me pegado directo
+  const waLink = normalizeWhatsAppPhone('https://wa.me/18492816515');
+  assert.equal(waLink.ok, true);
+  assert.equal(waLink.digits, '18492816515');
+
+  // Errores tipograficos con diagnostico claro
+  const missingOne = normalizeWhatsAppPhone('1829994829');
+  assert.equal(missingOne.ok, false);
+  assert.match(missingOne.error, /Falta 1 dígito/i);
+
+  const extraOne = normalizeWhatsAppPhone('182999482901');
+  assert.equal(extraOne.ok, false);
+  assert.match(extraOne.error, /Sobra 1 dígito/i);
 });

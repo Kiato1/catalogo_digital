@@ -477,6 +477,16 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+.field-help.is-error {
+  color: var(--drop-ink);
+  font-weight: 600;
+}
+
+.field-help.is-valid {
+  color: var(--whatsapp);
+  font-weight: 600;
+}
+
 .products-list {
   display: flex;
   flex-direction: column;

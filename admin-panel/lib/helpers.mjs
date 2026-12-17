@@ -19,6 +19,7 @@ import {
   getRelativeLuminance,
   isValidSlug,
   normalizeText,
+  normalizeWhatsAppPhone,
   parsePesosToCents,
   resolveAccentTheme
 } from '../../public/assets/js/shared.js';
@@ -40,6 +41,7 @@ export {
   getRelativeLuminance,
   isValidSlug,
   normalizeText,
+  normalizeWhatsAppPhone,
   parsePesosToCents,
   resolveAccentTheme
 };

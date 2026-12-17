@@ -108,8 +108,9 @@
                     <input id="biz-name" class="field-input" type="text" maxlength="100" required>
                   </div>
                   <div class="field-group">
-                    <label class="field-label" for="biz-phone">WhatsApp (11–15 dígitos sin +)</label>
-                    <input id="biz-phone" class="field-input field-mono" type="text" maxlength="15" placeholder="18490000000" required>
+                    <label class="field-label" for="biz-phone">WhatsApp (puedes pegar con +, paréntesis o guiones)</label>
+                    <input id="biz-phone" class="field-input field-mono" type="tel" maxlength="40" placeholder="+1 (809) 555-1234" required>
+                    <p id="biz-phone-hint" class="field-help field-mono" aria-live="polite" hidden></p>
                   </div>
                   <div class="field-group">
                     <label class="field-label" for="biz-currency">Moneda</label>
@@ -329,8 +330,9 @@
             <input id="ns-slug" class="field-input field-mono" type="text" maxlength="60" placeholder="boutique-norte" required>
           </div>
           <div class="field-group">
-            <label class="field-label" for="ns-phone">WhatsApp (11–15 dígitos sin +)</label>
-            <input id="ns-phone" class="field-input field-mono" type="text" maxlength="15" placeholder="18090000000" required>
+            <label class="field-label" for="ns-phone">WhatsApp (puedes pegar con +, paréntesis o guiones)</label>
+            <input id="ns-phone" class="field-input field-mono" type="tel" maxlength="40" placeholder="+1 (809) 555-1234" required>
+            <p id="ns-phone-hint" class="field-help field-mono" aria-live="polite" hidden></p>
           </div>
           <div class="field-group">
             <label class="field-label" for="ns-currency">Moneda</label>
