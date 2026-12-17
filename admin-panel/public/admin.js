@@ -1,7 +1,9 @@
 import {
   COLOR_PALETTES,
   HEX_COLOR_REGEX,
+  formatOptionsTextarea,
   formatPrice as formatCents,
+  parseOptionsTextarea,
   parsePesosToCents,
   resolveAccentTheme
 } from '/assets/js/shared.js';
@@ -123,6 +125,7 @@ const els = {
   pfStatus: document.getElementById('pf-status'),
   pfFeatured: document.getElementById('pf-featured'),
   pfDescription: document.getElementById('pf-description'),
+  pfOptions: document.getElementById('pf-options'),
   pfImagePreview: document.getElementById('pf-image-preview'),
   pfImageFile: document.getElementById('pf-image-file'),
   pfImageUrlLabel: document.getElementById('pf-image-url-label'),
@@ -715,6 +718,7 @@ function openProductDialog(productIndex = -1) {
     els.pfStatus.value = p.status;
     els.pfFeatured.checked = Boolean(p.is_featured);
     els.pfDescription.value = p.description || '';
+    els.pfOptions.value = formatOptionsTextarea(p.options);
     state.uploadedProductImageUrl = p.image_url;
     els.pfImagePreview.src = p.image_url;
     els.pfImageUrlLabel.textContent = p.image_url;
@@ -728,6 +732,7 @@ function openProductDialog(productIndex = -1) {
     els.pfStatus.value = 'available';
     els.pfFeatured.checked = false;
     els.pfDescription.value = '';
+    els.pfOptions.value = '';
     state.uploadedProductImageUrl = '';
     els.pfImagePreview.src = '/assets/img/placeholder.svg';
     els.pfImageUrlLabel.textContent = 'Sube una fotografía antes de guardar';
@@ -788,6 +793,13 @@ function handleProductSubmit(event) {
     return;
   }
 
+  const optionsParsed = parseOptionsTextarea(els.pfOptions.value);
+  if (!optionsParsed.ok) {
+    els.pfError.textContent = optionsParsed.error;
+    els.pfError.hidden = false;
+    return;
+  }
+
   const catRaw = els.pfCategory.value;
   const matchedCat = state.activeCatalog.categories.find((c) => String(c.id) === catRaw);
   const typedCategoryId = matchedCat ? matchedCat.id : null;
@@ -810,7 +822,8 @@ function handleProductSubmit(event) {
     compare_at_price_cents: compareCents,
     image_url: state.uploadedProductImageUrl,
     status: els.pfStatus.value,
-    is_featured: isFeatured
+    is_featured: isFeatured,
+    ...(optionsParsed.value.length > 0 ? { options: optionsParsed.value } : {})
   };
 
   if (state.editingProductIndex >= 0) {

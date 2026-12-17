@@ -746,6 +746,15 @@ input {
   overflow: hidden;
 }
 
+.product-options-hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
 .product-pricing {
   margin-top: auto;
   padding-top: 10px;
@@ -812,6 +821,13 @@ input {
   color: var(--ink);
   box-shadow: 0 24px 60px rgba(23, 22, 20, 0.28);
   overflow: auto;
+}
+
+.product-modal[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 50;
 }
 
 .product-modal::backdrop {
@@ -904,6 +920,63 @@ input {
   padding-top: 12px;
   border-top: 1px solid var(--rule);
   margin-top: auto;
+}
+
+/* Variant Selectors */
+.variant-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 6px;
+}
+
+.variant-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.variant-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.variant-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.variant-pill {
+  min-height: 40px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-editorial), border-color 150ms var(--ease-editorial), color 150ms var(--ease-editorial);
+}
+
+.variant-pill:hover {
+  background-color: var(--surface);
+  border-color: var(--ink);
+}
+
+.variant-pill[aria-pressed="true"] {
+  background-color: var(--accent, #171614);
+  color: var(--accent-text, #F3F2EE);
+  border-color: var(--accent-line, #171614);
 }
 
 /* Footer */
@@ -1012,7 +1085,8 @@ input {
   .btn-arrow,
   .product-card,
   .product-image,
-  .filter-tab {
+  .filter-tab,
+  .variant-pill {
     transition: none !important;
     animation: none !important;
   }

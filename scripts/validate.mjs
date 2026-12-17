@@ -4,8 +4,11 @@ import {
   ALLOWED_STATUSES,
   HEX_COLOR_REGEX,
   MAX_IMAGE_BYTES,
+  MAX_OPTION_GROUPS,
+  MAX_OPTION_VALUES,
   PHONE_REGEX,
-  isValidSlug
+  isValidSlug,
+  normalizeText
 } from '../public/assets/js/shared.js';
 
 const ROOT_DIR = process.cwd();
@@ -206,6 +209,53 @@ function validateCatalogFile(fileName) {
 
     if (typeof prod.is_featured !== 'boolean') {
       errors.push(`${label}: is_featured debe ser booleano (true o false).`);
+    }
+
+    if (prod.options !== undefined && prod.options !== null) {
+      if (!Array.isArray(prod.options)) {
+        errors.push(`${label}: options debe ser un arreglo.`);
+      } else if (prod.options.length > MAX_OPTION_GROUPS) {
+        errors.push(`${label}: options supera el máximo de ${MAX_OPTION_GROUPS} grupos.`);
+      } else {
+        const seenLabels = new Set();
+        prod.options.forEach((group, gIdx) => {
+          const gLabel = `${label} options[${gIdx}]`;
+          if (!group || typeof group !== 'object' || Array.isArray(group)) {
+            errors.push(`${gLabel}: debe ser un objeto.`);
+            return;
+          }
+          const optName = typeof group.label === 'string' ? group.label.trim() : '';
+          if (!optName || optName.length > 30) {
+            errors.push(`${gLabel}: label debe tener entre 1 y 30 caracteres.`);
+          } else {
+            const normLabel = normalizeText(optName);
+            if (seenLabels.has(normLabel)) {
+              errors.push(`${gLabel}: label duplicado ("${optName}").`);
+            }
+            seenLabels.add(normLabel);
+          }
+
+          if (!Array.isArray(group.values) || group.values.length === 0) {
+            errors.push(`${gLabel}: values debe ser un arreglo no vacío.`);
+          } else if (group.values.length > MAX_OPTION_VALUES) {
+            errors.push(`${gLabel}: supera el máximo de ${MAX_OPTION_VALUES} valores.`);
+          } else {
+            const seenVals = new Set();
+            group.values.forEach((rawVal, vIdx) => {
+              const val = typeof rawVal === 'string' ? rawVal.trim() : '';
+              if (!val || val.length > 40) {
+                errors.push(`${gLabel}.values[${vIdx}]: debe tener entre 1 y 40 caracteres.`);
+              } else {
+                const normVal = normalizeText(val);
+                if (seenVals.has(normVal)) {
+                  errors.push(`${gLabel}.values[${vIdx}]: valor duplicado ("${val}").`);
+                }
+                seenVals.add(normVal);
+              }
+            });
+          }
+        });
+      }
     }
 
     errors.push(...validateLocalImage(label, 'image_url', prod.image_url, { required: true, slug: expectedSlug }));

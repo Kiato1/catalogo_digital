@@ -21,6 +21,8 @@ export const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 export const ALLOWED_STATUSES = new Set(['available', 'out_of_stock', 'hidden']);
 export const MAX_IMAGE_BYTES = 250 * 1024; // 256,000 bytes (250 KB)
 export const MAX_CENTS = 99_999_999_999n;
+export const MAX_OPTION_GROUPS = 4;
+export const MAX_OPTION_VALUES = 20;
 
 export const COLOR_PALETTES = [
   { id: 'obsidiana', name: 'Obsidiana', hex: '#171614' },
@@ -142,6 +144,192 @@ export function resolveAccentTheme(hex) {
   };
 }
 
+export function sanitizeProductOptions(rawOptions) {
+  if (!Array.isArray(rawOptions)) {
+    return [];
+  }
+
+  const sanitized = [];
+  const seenLabels = new Set();
+
+  for (const group of rawOptions) {
+    if (!group || typeof group !== 'object' || Array.isArray(group)) continue;
+    const label = typeof group.label === 'string' ? group.label.trim() : '';
+    if (!label || label.length > 30) continue;
+
+    const labelKey = normalizeText(label);
+    if (!labelKey || seenLabels.has(labelKey)) continue;
+
+    if (!Array.isArray(group.values)) continue;
+    const values = [];
+    const seenValues = new Set();
+    for (const rawVal of group.values) {
+      if (typeof rawVal !== 'string') continue;
+      const val = rawVal.trim();
+      if (!val || val.length > 40) continue;
+      const valKey = normalizeText(val);
+      if (!valKey || seenValues.has(valKey)) continue;
+      seenValues.add(valKey);
+      values.push(val);
+      if (values.length >= MAX_OPTION_VALUES) break;
+    }
+
+    if (values.length === 0) continue;
+    seenLabels.add(labelKey);
+    sanitized.push({ label, values });
+    if (sanitized.length >= MAX_OPTION_GROUPS) break;
+  }
+
+  return sanitized;
+}
+
+function getOrderedVariantEntries(variant, options = null) {
+  if (!variant || typeof variant !== 'object' || Array.isArray(variant)) {
+    return [];
+  }
+
+  if (Array.isArray(options) && options.length > 0) {
+    const ordered = [];
+    for (const group of options) {
+      const val = typeof variant[group.label] === 'string' ? variant[group.label].trim() : '';
+      if (val) {
+        ordered.push([group.label, val]);
+      }
+    }
+    return ordered;
+  }
+
+  return Object.keys(variant)
+    .sort()
+    .map((key) => [key.trim(), typeof variant[key] === 'string' ? variant[key].trim() : ''])
+    .filter(([k, v]) => k && v);
+}
+
+export function formatVariantText(variant, options = null) {
+  const entries = getOrderedVariantEntries(variant, options);
+  if (entries.length === 0) return '';
+  return entries.map(([label, val]) => `${label}: ${val}`).join(' · ');
+}
+
+export function buildCartItemKey(productId, variant = null, options = null) {
+  const base = String(productId);
+  const entries = getOrderedVariantEntries(variant, options);
+  if (entries.length === 0) return base;
+  return `${base}::${entries.map(([k, v]) => `${k}=${v}`).join('|')}`;
+}
+
+export function getDefaultVariantSelection(product) {
+  const options = Array.isArray(product?.options) ? product.options : [];
+  if (options.length === 0) return null;
+  const selection = {};
+  for (const group of options) {
+    if (Array.isArray(group.values) && group.values.length > 0) {
+      selection[group.label] = group.values[0];
+    }
+  }
+  return Object.keys(selection).length > 0 ? selection : null;
+}
+
+export function validateVariantSelection(product, rawVariant) {
+  const options = Array.isArray(product?.options) ? product.options : [];
+  if (options.length === 0) {
+    return { ok: true, variant: null };
+  }
+
+  if (!rawVariant || typeof rawVariant !== 'object' || Array.isArray(rawVariant)) {
+    return { ok: false, missingLabel: options[0].label };
+  }
+
+  const normalized = {};
+  for (const group of options) {
+    const selected = typeof rawVariant[group.label] === 'string' ? rawVariant[group.label].trim() : '';
+    const matched = group.values.find((v) => v === selected);
+    if (!matched) {
+      return { ok: false, missingLabel: group.label };
+    }
+    normalized[group.label] = matched;
+  }
+
+  return { ok: true, variant: normalized };
+}
+
+export function parseOptionsTextarea(rawText) {
+  const text = String(rawText ?? '').replace(/\r\n?/g, '\n').trim();
+  if (!text) {
+    return { ok: true, value: [] };
+  }
+
+  const lines = text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (lines.length > MAX_OPTION_GROUPS) {
+    return { ok: false, error: `Máximo ${MAX_OPTION_GROUPS} grupos de variantes por producto.` };
+  }
+
+  const groups = [];
+  const seenLabels = new Set();
+
+  for (const line of lines) {
+    const colonIdx = line.indexOf(':');
+    if (colonIdx === -1) {
+      return {
+        ok: false,
+        error: `Formato inválido en "${line}". Usa "Nombre: valor1, valor2" (ej. Talla: 38, 39, 40).`
+      };
+    }
+
+    const label = line.slice(0, colonIdx).trim();
+    const rawValues = line.slice(colonIdx + 1);
+    if (!label || label.length > 30) {
+      return { ok: false, error: 'Cada nombre de variante debe tener entre 1 y 30 caracteres.' };
+    }
+
+    const labelKey = normalizeText(label);
+    if (seenLabels.has(labelKey)) {
+      return { ok: false, error: `La variante "${label}" está repetida.` };
+    }
+
+    const parts = rawValues
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (parts.length === 0) {
+      return { ok: false, error: `Agrega al menos una opción para "${label}" separada por comas.` };
+    }
+    if (parts.length > MAX_OPTION_VALUES) {
+      return { ok: false, error: `"${label}" supera el máximo de ${MAX_OPTION_VALUES} opciones.` };
+    }
+
+    const values = [];
+    const seenVals = new Set();
+    for (const val of parts) {
+      if (val.length > 40) {
+        return { ok: false, error: `La opción "${val}" en "${label}" supera 40 caracteres.` };
+      }
+      const valKey = normalizeText(val);
+      if (seenVals.has(valKey)) continue;
+      seenVals.add(valKey);
+      values.push(val);
+    }
+
+    seenLabels.add(labelKey);
+    groups.push({ label, values });
+  }
+
+  return { ok: true, value: groups };
+}
+
+export function formatOptionsTextarea(options) {
+  if (!Array.isArray(options) || options.length === 0) return '';
+  return options
+    .filter((g) => g && typeof g.label === 'string' && Array.isArray(g.values) && g.values.length > 0)
+    .map((g) => `${g.label}: ${g.values.join(', ')}`)
+    .join('\n');
+}
+
 export function computeCartTotals(items, availableById) {
   let totalItems = 0;
   let totalKnownCents = 0;
@@ -153,6 +341,8 @@ export function computeCartTotals(items, availableById) {
     if (!product) continue;
 
     const qty = entry.qty;
+    const variant = entry.variant || null;
+    const key = buildCartItemKey(product.id, variant, product.options);
     totalItems += qty;
 
     if (product.price_cents === 0) {
@@ -161,7 +351,7 @@ export function computeCartTotals(items, availableById) {
       totalKnownCents += product.price_cents * qty;
     }
 
-    resolved.push({ product, qty });
+    resolved.push({ key, product, qty, variant });
   }
 
   return { resolved, totalItems, totalKnownCents, consultItemCount };
@@ -188,13 +378,15 @@ export function buildCartWhatsAppUrl({ business, totals, pageUrl, maxUrlLength =
   const totalLine = note ? `Total estimado: ${main} (${note})` : `Total estimado: ${main}`;
   const catalogLine = `Catálogo: ${pageUrl}`;
 
-  const itemLines = totals.resolved.map(({ product, qty }) => {
+  const itemLines = totals.resolved.map(({ product, qty, variant }) => {
+    const variantText = formatVariantText(variant, product.options);
+    const variantPart = variantText ? ` [${variantText}]` : '';
     const skuPart = product.sku ? ` (SKU ${product.sku})` : '';
     const lineAmount =
       product.price_cents === 0
         ? 'Consultar precio'
         : formatPrice(product.price_cents * qty, currency);
-    return `- ${qty}x ${product.name}${skuPart} — ${lineAmount}`;
+    return `- ${qty}x ${product.name}${variantPart}${skuPart} — ${lineAmount}`;
   });
 
   const composeUrl = (lines) => {

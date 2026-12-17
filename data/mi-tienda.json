@@ -12,12 +12,30 @@
     "hours_text": "Lun–Sáb 9:00 a.m. – 6:00 p.m."
   },
   "categories": [
-    { "id": 1, "name": "Tenis" },
-    { "id": 2, "name": "Perfumes" },
-    { "id": 3, "name": "Relojes" },
-    { "id": 4, "name": "Tecnología" },
-    { "id": 5, "name": "Accesorios" },
-    { "id": 6, "name": "Bicicletas" }
+    {
+      "id": 1,
+      "name": "Tenis"
+    },
+    {
+      "id": 2,
+      "name": "Perfumes"
+    },
+    {
+      "id": 3,
+      "name": "Relojes"
+    },
+    {
+      "id": 4,
+      "name": "Tecnología"
+    },
+    {
+      "id": 5,
+      "name": "Accesorios"
+    },
+    {
+      "id": 6,
+      "name": "Bicicletas"
+    }
   ],
   "products": [
     {
@@ -30,7 +48,17 @@
       "compare_at_price_cents": 420000,
       "image_url": "/assets/img/mi-tienda/tenis-high-top-rojo-v1.jpg",
       "status": "available",
-      "is_featured": true
+      "is_featured": true,
+      "options": [
+        {
+          "label": "Talla",
+          "values": ["38", "39", "40", "41", "42", "43"]
+        },
+        {
+          "label": "Color",
+          "values": ["Rojo/Blanco", "Negro/Blanco"]
+        }
+      ]
     },
     {
       "id": 2,
@@ -78,7 +106,13 @@
       "compare_at_price_cents": null,
       "image_url": "/assets/img/mi-tienda/tenis-runner-v1.jpg",
       "status": "available",
-      "is_featured": false
+      "is_featured": false,
+      "options": [
+        {
+          "label": "Talla",
+          "values": ["39", "40", "41", "42", "43", "44"]
+        }
+      ]
     },
     {
       "id": 6,

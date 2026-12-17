@@ -1,10 +1,13 @@
 import { fetchCatalog } from './api.js';
 import {
   SLUG_REGEX,
+  buildCartItemKey,
   buildCartWhatsAppUrl,
   computeCartTotals,
   formatCartTotalSummary,
-  formatPrice
+  formatPrice,
+  formatVariantText,
+  validateVariantSelection
 } from './shared.js';
 
 const FALLBACK_IMAGE = '/assets/img/placeholder.svg';
@@ -159,17 +162,30 @@ function reconcileCartItems(rawEntries) {
   for (const entry of rawEntries) {
     if (!entry || typeof entry !== 'object') continue;
     const idKey = String(entry.id || '');
-    if (!idKey || !cartState.availableById.has(idKey)) continue;
+    const product = cartState.availableById.get(idKey);
+    if (!idKey || !product) continue;
+
+    const validation = validateVariantSelection(product, entry.variant);
+    if (!validation.ok) continue;
 
     const rawQty = Number(entry.qty);
     if (!Number.isFinite(rawQty) || rawQty < 1) continue;
     const clampedQty = Math.min(MAX_QTY, Math.floor(rawQty));
 
-    const prev = deduped.get(idKey) || 0;
-    deduped.set(idKey, Math.min(MAX_QTY, prev + clampedQty));
+    const itemKey = buildCartItemKey(idKey, validation.variant, product.options);
+    const existing = deduped.get(itemKey);
+    if (existing) {
+      existing.qty = Math.min(MAX_QTY, existing.qty + clampedQty);
+    } else {
+      deduped.set(itemKey, {
+        id: idKey,
+        qty: clampedQty,
+        ...(validation.variant ? { variant: validation.variant } : {})
+      });
+    }
   }
 
-  return Array.from(deduped.entries()).map(([id, qty]) => ({ id, qty }));
+  return Array.from(deduped.values());
 }
 
 function buildProductIndex(catalog) {
@@ -186,9 +202,35 @@ function getProductByDatasetId(el) {
   return cartState.availableById.get(idKey) || null;
 }
 
-function getCartQty(productId) {
+function readSelectedVariant(containerEl, product) {
+  if (!product?.options?.length) return null;
+  const raw = containerEl?.dataset?.selectedVariant;
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    const validation = validateVariantSelection(product, parsed);
+    return validation.ok ? validation.variant : null;
+  } catch {
+    return null;
+  }
+}
+
+function getEntryItemKey(entry) {
+  const product = cartState.availableById.get(String(entry.id));
+  return buildCartItemKey(entry.id, entry.variant || null, product?.options);
+}
+
+function getCartQtyForProduct(productId) {
   const idKey = String(productId);
-  const found = cartState.items.find((item) => item.id === idKey);
+  let total = 0;
+  for (const item of cartState.items) {
+    if (item.id === idKey) total += item.qty;
+  }
+  return total;
+}
+
+function getCartQtyForKey(itemKey) {
+  const found = cartState.items.find((item) => getEntryItemKey(item) === itemKey);
   return found ? found.qty : 0;
 }
 
@@ -216,9 +258,17 @@ function resetConfirmClear() {
   }
 }
 
-function addItemToCart(product) {
+function addItemToCart(product, rawVariant = null) {
   const idKey = String(product.id);
-  const existing = cartState.items.find((entry) => entry.id === idKey);
+  const validation = validateVariantSelection(product, rawVariant);
+  if (!validation.ok) {
+    announce(`Selecciona ${validation.missingLabel} para ${product.name}.`);
+    return;
+  }
+
+  const itemKey = buildCartItemKey(idKey, validation.variant, product.options);
+  const variantText = formatVariantText(validation.variant, product.options);
+  const existing = cartState.items.find((entry) => getEntryItemKey(entry) === itemKey);
   if (existing) {
     if (existing.qty >= MAX_QTY) {
       announce(`Alcanzaste el máximo de ${MAX_QTY} unidades para ${product.name}.`);
@@ -226,7 +276,11 @@ function addItemToCart(product) {
     }
     existing.qty += 1;
   } else {
-    cartState.items.push({ id: idKey, qty: 1 });
+    cartState.items.push({
+      id: idKey,
+      qty: 1,
+      ...(validation.variant ? { variant: validation.variant } : {})
+    });
   }
 
   resetConfirmClear();
@@ -234,23 +288,24 @@ function addItemToCart(product) {
   updateAllCartUI();
 
   const { totalItems } = getCartTotals();
+  const label = variantText ? `${product.name} (${variantText})` : product.name;
   announce(
-    `${product.name} agregado al carrito. ${totalItems} ${totalItems === 1 ? 'artículo' : 'artículos'} en total.`
+    `${label} agregado al carrito. ${totalItems} ${totalItems === 1 ? 'artículo' : 'artículos'} en total.`
   );
 }
 
-function setItemQty(productId, delta, focusKey) {
-  const idKey = String(productId);
-  const idx = cartState.items.findIndex((entry) => entry.id === idKey);
+function setItemQty(itemKey, delta, focusKey) {
+  const keyStr = String(itemKey);
+  const idx = cartState.items.findIndex((entry) => getEntryItemKey(entry) === keyStr);
   if (idx === -1) return;
 
-  const product = cartState.availableById.get(idKey);
+  const product = cartState.availableById.get(cartState.items[idx].id);
   const nextQty = cartState.items[idx].qty + delta;
 
   let nextFocusTarget = focusKey;
   if (nextQty < 1) {
     const neighbor = cartState.items[idx + 1] || cartState.items[idx - 1];
-    nextFocusTarget = neighbor ? `remove:${neighbor.id}` : 'close';
+    nextFocusTarget = neighbor ? `remove:${getEntryItemKey(neighbor)}` : 'close';
     cartState.items.splice(idx, 1);
   } else {
     cartState.items[idx].qty = Math.min(MAX_QTY, nextQty);
@@ -269,14 +324,14 @@ function setItemQty(productId, delta, focusKey) {
   }
 }
 
-function removeItem(productId) {
-  const idKey = String(productId);
-  const idx = cartState.items.findIndex((entry) => entry.id === idKey);
+function removeItem(itemKey) {
+  const keyStr = String(itemKey);
+  const idx = cartState.items.findIndex((entry) => getEntryItemKey(entry) === keyStr);
   if (idx === -1) return;
 
-  const product = cartState.availableById.get(idKey);
+  const product = cartState.availableById.get(cartState.items[idx].id);
   const neighbor = cartState.items[idx + 1] || cartState.items[idx - 1];
-  const nextFocusTarget = neighbor ? `remove:${neighbor.id}` : 'close';
+  const nextFocusTarget = neighbor ? `remove:${getEntryItemKey(neighbor)}` : 'close';
 
   cartState.items.splice(idx, 1);
   resetConfirmClear();
@@ -306,10 +361,20 @@ function handleClearClick() {
   announce('Carrito vaciado.');
 }
 
-function updateButtonState(btn, product) {
-  const qty = getCartQty(product.id);
-  const nextLabel = qty > 0 ? `En carrito (${qty}) · +1` : 'Agregar al carrito';
-  const nextAria = `Agregar ${product.name} al carrito`;
+function updateButtonState(btn, product, { itemKey = null, cardPicker = false } = {}) {
+  const qty = cardPicker
+    ? getCartQtyForProduct(product.id)
+    : getCartQtyForKey(itemKey || String(product.id));
+  const nextLabel = cardPicker
+    ? qty > 0
+      ? `En carrito (${qty}) · Elegir`
+      : 'Elegir talla / color'
+    : qty > 0
+      ? `En carrito (${qty}) · +1`
+      : 'Agregar al carrito';
+  const nextAria = cardPicker
+    ? `Elegir opciones para agregar ${product.name} al carrito`
+    : `Agregar ${product.name} al carrito`;
   if (btn.textContent !== nextLabel) {
     btn.textContent = nextLabel;
   }
@@ -319,13 +384,30 @@ function updateButtonState(btn, product) {
   }
 }
 
-function createCartActionButton(product) {
+function createCartActionButton(product, { card = null, variantContainer = null } = {}) {
+  const cardPicker = Boolean(card && product.options?.length > 0);
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'btn btn-ghost btn-compact cart-add-btn';
   btn.dataset.cartProductId = String(product.id);
-  updateButtonState(btn, product);
-  btn.addEventListener('click', () => addItemToCart(product));
+  btn.dataset.cardPicker = cardPicker ? '1' : '0';
+
+  const getKey = () => {
+    if (cardPicker || !variantContainer) return String(product.id);
+    const variant = readSelectedVariant(variantContainer, product);
+    return buildCartItemKey(product.id, variant, product.options);
+  };
+
+  updateButtonState(btn, product, { itemKey: getKey(), cardPicker });
+  btn.addEventListener('click', () => {
+    if (cardPicker) {
+      const inspectBtn = card.querySelector('.product-actions button');
+      if (inspectBtn) inspectBtn.click();
+      return;
+    }
+    const variant = variantContainer ? readSelectedVariant(variantContainer, product) : null;
+    addItemToCart(product, variant);
+  });
   return btn;
 }
 
@@ -345,16 +427,20 @@ function syncProductCards() {
       continue;
     }
 
+    const cardPicker = Boolean(product.options?.length > 0);
     if (existingBtn) {
-      if (existingBtn.dataset.cartProductId !== String(product.id)) {
-        existingBtn.replaceWith(createCartActionButton(product));
+      if (
+        existingBtn.dataset.cartProductId !== String(product.id) ||
+        existingBtn.dataset.cardPicker !== (cardPicker ? '1' : '0')
+      ) {
+        existingBtn.replaceWith(createCartActionButton(product, { card }));
       } else {
-        updateButtonState(existingBtn, product);
+        updateButtonState(existingBtn, product, { cardPicker });
       }
       continue;
     }
 
-    actions.appendChild(createCartActionButton(product));
+    actions.appendChild(createCartActionButton(product, { card }));
   }
 }
 
@@ -372,16 +458,19 @@ function syncFeaturedDrop() {
     return;
   }
 
+  const selectedVariant = readSelectedVariant(featuredSection, featured);
+  const itemKey = buildCartItemKey(featured.id, selectedVariant, featured.options);
+
   if (existingBtn) {
     if (existingBtn.dataset.cartProductId !== String(featured.id)) {
-      existingBtn.replaceWith(createCartActionButton(featured));
+      existingBtn.replaceWith(createCartActionButton(featured, { variantContainer: featuredSection }));
     } else {
-      updateButtonState(existingBtn, featured);
+      updateButtonState(existingBtn, featured, { itemKey });
     }
     return;
   }
 
-  featuredActions.appendChild(createCartActionButton(featured));
+  featuredActions.appendChild(createCartActionButton(featured, { variantContainer: featuredSection }));
 }
 
 function syncProductModal() {
@@ -426,10 +515,13 @@ function syncProductModal() {
     return;
   }
 
+  const selectedVariant = readSelectedVariant(modal, product);
+  const itemKey = buildCartItemKey(product.id, selectedVariant, product.options);
+
   dom.modalActionsContainer.hidden = false;
   dom.modalAddBtn.dataset.cartProductId = String(product.id);
-  updateButtonState(dom.modalAddBtn, product);
-  dom.modalAddBtn.onclick = () => addItemToCart(product);
+  updateButtonState(dom.modalAddBtn, product, { itemKey });
+  dom.modalAddBtn.onclick = () => addItemToCart(product, readSelectedVariant(modal, product));
 
   const { totalItems } = getCartTotals();
   if (totalItems > 0) {
@@ -462,8 +554,8 @@ function renderCartDialogContent(totals, focusKey) {
     const currency = business.currency_code;
     const fragment = document.createDocumentFragment();
 
-    for (const { product, qty } of totals.resolved) {
-      const idKey = String(product.id);
+    for (const { key: itemKey, product, qty, variant } of totals.resolved) {
+      const variantText = formatVariantText(variant, product.options);
       const li = document.createElement('li');
       li.className = 'cart-item';
 
@@ -487,6 +579,13 @@ function renderCartDialogContent(totals, focusKey) {
       title.textContent = product.name;
       info.appendChild(title);
 
+      if (variantText) {
+        const variantEl = document.createElement('p');
+        variantEl.className = 'cart-item-variant';
+        variantEl.textContent = variantText;
+        info.appendChild(variantEl);
+      }
+
       const unitText = formatPrice(product.price_cents, currency);
       const unitLabel = product.price_cents === 0 ? unitText : `${unitText} c/u`;
       const meta = document.createElement('p');
@@ -504,9 +603,9 @@ function renderCartDialogContent(totals, focusKey) {
       minusBtn.type = 'button';
       minusBtn.className = 'cart-qty-btn';
       minusBtn.textContent = '-';
-      minusBtn.dataset.focusKey = `dec:${idKey}`;
+      minusBtn.dataset.focusKey = `dec:${itemKey}`;
       minusBtn.setAttribute('aria-label', `Disminuir cantidad de ${product.name}`);
-      minusBtn.addEventListener('click', () => setItemQty(idKey, -1, `dec:${idKey}`));
+      minusBtn.addEventListener('click', () => setItemQty(itemKey, -1, `dec:${itemKey}`));
 
       const qtyVal = document.createElement('span');
       qtyVal.className = 'cart-qty-value';
@@ -518,9 +617,9 @@ function renderCartDialogContent(totals, focusKey) {
       plusBtn.className = 'cart-qty-btn';
       plusBtn.textContent = '+';
       plusBtn.disabled = qty >= MAX_QTY;
-      plusBtn.dataset.focusKey = `inc:${idKey}`;
+      plusBtn.dataset.focusKey = `inc:${itemKey}`;
       plusBtn.setAttribute('aria-label', `Aumentar cantidad de ${product.name}`);
-      plusBtn.addEventListener('click', () => setItemQty(idKey, 1, `inc:${idKey}`));
+      plusBtn.addEventListener('click', () => setItemQty(itemKey, 1, `inc:${itemKey}`));
 
       qtyGroup.appendChild(minusBtn);
       qtyGroup.appendChild(qtyVal);
@@ -542,9 +641,9 @@ function renderCartDialogContent(totals, focusKey) {
       removeBtn.type = 'button';
       removeBtn.className = 'cart-remove-btn';
       removeBtn.textContent = 'Quitar';
-      removeBtn.dataset.focusKey = `remove:${idKey}`;
+      removeBtn.dataset.focusKey = `remove:${itemKey}`;
       removeBtn.setAttribute('aria-label', `Quitar ${product.name} del carrito`);
-      removeBtn.addEventListener('click', () => removeItem(idKey));
+      removeBtn.addEventListener('click', () => removeItem(itemKey));
       subtotalGroup.appendChild(removeBtn);
 
       controls.appendChild(subtotalGroup);
@@ -878,6 +977,15 @@ function setupCartEvents(slug) {
 
   window.addEventListener('catalog:modal-opened', () => {
     syncProductModal();
+  });
+
+  window.addEventListener('catalog:variant-changed', (event) => {
+    const surface = event?.detail?.surface;
+    if (surface === 'featured') {
+      syncFeaturedDrop();
+    } else if (surface === 'modal') {
+      syncProductModal();
+    }
   });
 
   window.addEventListener('storage', (event) => {

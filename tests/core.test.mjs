@@ -5,13 +5,19 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import {
+  buildCartItemKey,
   buildCartWhatsAppUrl,
   computeCartTotals,
   formatCartTotalSummary,
+  formatOptionsTextarea,
   formatPrice,
+  formatVariantText,
   isValidSlug,
+  parseOptionsTextarea,
   parsePesosToCents,
-  resolveAccentTheme
+  resolveAccentTheme,
+  sanitizeProductOptions,
+  validateVariantSelection
 } from '../public/assets/js/shared.js';
 import {
   escapeCsvCell,
@@ -169,4 +175,69 @@ test('scripts/build.mjs rechaza SITE_URL con placeholder TU-SUBDOMINIO', () => {
       stdio: 'pipe'
     });
   });
+});
+
+test('Variantes talla/color: sanitizacion, clave de carrito, mensaje WhatsApp y parseWhatsAppOrder', () => {
+  const options = sanitizeProductOptions([
+    { label: ' Talla ', values: ['38', '39', '38', '40'] },
+    { label: 'Color', values: ['Rojo/Blanco', 'Negro'] },
+    { label: 'talla', values: ['41'] }
+  ]);
+  assert.deepEqual(options, [
+    { label: 'Talla', values: ['38', '39', '40'] },
+    { label: 'Color', values: ['Rojo/Blanco', 'Negro'] }
+  ]);
+
+  const parsedTextarea = parseOptionsTextarea('Talla: 38, 39, 40\nColor: Rojo/Blanco, Negro');
+  assert.equal(parsedTextarea.ok, true);
+  assert.deepEqual(parsedTextarea.value, options);
+  assert.equal(formatOptionsTextarea(options), 'Talla: 38, 39, 40\nColor: Rojo/Blanco, Negro');
+  assert.equal(parseOptionsTextarea('Talla sin dos puntos').ok, false);
+
+  const sneaker = {
+    id: 1,
+    name: 'Tenis High-Top Rojo Blanco',
+    sku: 'TEN-013',
+    price_cents: 350000,
+    options
+  };
+  assert.equal(validateVariantSelection(sneaker, { Talla: '39' }).ok, false);
+  const validA = validateVariantSelection(sneaker, { Talla: '39', Color: 'Rojo/Blanco' });
+  const validB = validateVariantSelection(sneaker, { Talla: '40', Color: 'Negro' });
+  assert.equal(validA.ok, true);
+  assert.equal(validB.ok, true);
+  assert.notEqual(
+    buildCartItemKey(1, validA.variant, sneaker.options),
+    buildCartItemKey(1, validB.variant, sneaker.options)
+  );
+  assert.equal(formatVariantText(validA.variant, sneaker.options), 'Talla: 39 · Color: Rojo/Blanco');
+
+  const availableById = new Map([['1', sneaker]]);
+  const totals = computeCartTotals(
+    [
+      { id: '1', qty: 1, variant: validA.variant },
+      { id: '1', qty: 2, variant: validB.variant }
+    ],
+    availableById
+  );
+  assert.equal(totals.totalItems, 3);
+  assert.equal(totals.totalKnownCents, 1050000);
+  assert.equal(totals.resolved.length, 2);
+
+  const waUrl = buildCartWhatsAppUrl({
+    business: { name: 'Mi Tienda', whatsapp_phone: '18492816515', currency_code: 'DOP' },
+    totals,
+    pageUrl: 'https://catalogo.ejemplo.workers.dev/c/mi-tienda/'
+  });
+  const decoded = decodeURIComponent(waUrl.split('?text=')[1]);
+  assert.match(decoded, /- 1x Tenis High-Top Rojo Blanco \[Talla: 39 · Color: Rojo\/Blanco\] \(SKU TEN-013\) — RD\$ 3,500/);
+  assert.match(decoded, /- 2x Tenis High-Top Rojo Blanco \[Talla: 40 · Color: Negro\] \(SKU TEN-013\) — RD\$ 7,000/);
+
+  const store = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'mi-tienda.json'), 'utf8'));
+  const parsedOrder = parseWhatsAppOrder(decoded, [store]);
+  assert.equal(parsedOrder.ok, true);
+  assert.equal(parsedOrder.items.length, 2);
+  assert.equal(parsedOrder.items[0].matched, true);
+  assert.equal(parsedOrder.items[0].product_id, 1);
+  assert.equal(parsedOrder.items[1].qty, 2);
 });

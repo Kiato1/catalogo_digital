@@ -169,6 +169,10 @@ body.has-cart-items .site-footer {
 }
 
 .cart-dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 50;
   display: flex;
   flex-direction: column;
 }
@@ -323,6 +327,15 @@ body.has-cart-items .site-footer {
   font-size: 0.75rem;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cart-item-variant {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
   overflow-wrap: anywhere;
 }
 

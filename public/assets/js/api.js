@@ -1,4 +1,10 @@
-import { ALLOWED_STATUSES, HEX_COLOR_REGEX, PHONE_REGEX, SLUG_REGEX } from './shared.js';
+import {
+  ALLOWED_STATUSES,
+  HEX_COLOR_REGEX,
+  PHONE_REGEX,
+  SLUG_REGEX,
+  sanitizeProductOptions
+} from './shared.js';
 
 const FALLBACK_IMAGE = '/assets/img/placeholder.svg';
 const catalogPromiseCache = new Map();
@@ -135,7 +141,8 @@ export function sanitizeCatalog(raw) {
       compare_at_price_cents: compareAt,
       image_url: isSafeLocalImageUrl(rawImage) ? rawImage : FALLBACK_IMAGE,
       status,
-      is_featured: Boolean(item.is_featured)
+      is_featured: Boolean(item.is_featured),
+      options: sanitizeProductOptions(item.options)
     });
   }
 

@@ -1,5 +1,11 @@
 import { fetchCatalog } from './api.js';
-import { SLUG_REGEX, formatPrice, normalizeText } from './shared.js';
+import {
+  SLUG_REGEX,
+  formatPrice,
+  formatVariantText,
+  getDefaultVariantSelection,
+  normalizeText
+} from './shared.js';
 
 export { formatPrice };
 
@@ -32,6 +38,7 @@ const els = {
   featuredPrice: document.getElementById('featured-price'),
   featuredComparePrice: document.getElementById('featured-compare-price'),
   featuredSavings: document.getElementById('featured-savings'),
+  featuredVariants: document.getElementById('featured-variants'),
   featuredCta: document.getElementById('featured-cta'),
   featuredInspect: document.getElementById('featured-inspect'),
   controlsSection: document.getElementById('controls-section'),
@@ -53,6 +60,7 @@ const els = {
   modalPrice: document.getElementById('modal-price'),
   modalComparePrice: document.getElementById('modal-compare-price'),
   modalSavings: document.getElementById('modal-savings'),
+  modalVariants: document.getElementById('modal-variants'),
   modalCta: document.getElementById('modal-cta'),
   footerName: document.getElementById('footer-name'),
   footerMeta: document.getElementById('footer-meta'),
@@ -72,14 +80,76 @@ function buildWhatsAppHref(phone, rawMessage) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(rawMessage.slice(0, 500))}`;
 }
 
-function buildProductWhatsAppMessage(product, formattedPrice) {
+function buildProductWhatsAppMessage(product, formattedPrice, variant = null) {
   const parts = [`Hola, me interesa: ${product.name}`];
+  const variantText = formatVariantText(variant, product.options);
+  if (variantText) {
+    parts.push(`Opciones: ${variantText}`);
+  }
   if (product.sku) {
     parts.push(`SKU: ${product.sku}`);
   }
   parts.push(`Precio: ${formattedPrice}`);
   parts.push(`Catálogo: ${window.location.href}`);
   return parts.join(' | ');
+}
+
+function setDatasetVariant(containerEl, variant) {
+  if (!containerEl) return;
+  if (variant && Object.keys(variant).length > 0) {
+    containerEl.dataset.selectedVariant = JSON.stringify(variant);
+  } else {
+    delete containerEl.dataset.selectedVariant;
+  }
+}
+
+function renderVariantSelectors(container, product, initialVariant, onChange) {
+  if (!container) return;
+  container.replaceChildren();
+
+  const options = Array.isArray(product?.options) ? product.options : [];
+  if (options.length === 0) {
+    container.hidden = true;
+    return;
+  }
+
+  const currentSelection = { ...(initialVariant || {}) };
+
+  for (const group of options) {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'variant-group';
+
+    const labelEl = document.createElement('p');
+    labelEl.className = 'variant-label';
+    labelEl.textContent = group.label;
+    groupEl.appendChild(labelEl);
+
+    const pillsEl = document.createElement('div');
+    pillsEl.className = 'variant-pills';
+    pillsEl.setAttribute('role', 'group');
+    pillsEl.setAttribute('aria-label', `Seleccionar ${group.label}`);
+
+    for (const value of group.values) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'variant-pill';
+      btn.textContent = value;
+      btn.setAttribute('aria-pressed', String(currentSelection[group.label] === value));
+      btn.addEventListener('click', () => {
+        currentSelection[group.label] = value;
+        for (const sibling of pillsEl.querySelectorAll('.variant-pill')) {
+          sibling.setAttribute('aria-pressed', String(sibling === btn));
+        }
+        onChange({ ...currentSelection });
+      });
+      pillsEl.appendChild(btn);
+    }
+
+    groupEl.appendChild(pillsEl);
+    container.appendChild(groupEl);
+  }
+
+  container.hidden = false;
 }
 
 function getDiscountPercent(priceCents, compareAtCents) {
@@ -256,17 +326,38 @@ function openProductModal(product, business) {
     els.modalSavings.hidden = true;
   }
 
-  if (!isOut && business.whatsapp_phone) {
-    els.modalCta.className = 'btn btn-whatsapp';
-    els.modalCta.href = buildWhatsAppHref(business.whatsapp_phone, buildProductWhatsAppMessage(product, formattedPrice));
-    els.modalCta.removeAttribute('aria-disabled');
-    els.modalCta.textContent = 'Pedir por WhatsApp';
-  } else {
-    els.modalCta.className = 'btn btn-disabled';
-    els.modalCta.removeAttribute('href');
-    els.modalCta.setAttribute('aria-disabled', 'true');
-    els.modalCta.textContent = isOut ? 'Agotado' : 'WhatsApp no disponible';
-  }
+  let selectedVariant = getDefaultVariantSelection(product);
+  setDatasetVariant(els.modal, selectedVariant);
+
+  const syncModalCta = () => {
+    if (!isOut && business.whatsapp_phone) {
+      els.modalCta.className = 'btn btn-whatsapp';
+      els.modalCta.href = buildWhatsAppHref(
+        business.whatsapp_phone,
+        buildProductWhatsAppMessage(product, formattedPrice, selectedVariant)
+      );
+      els.modalCta.removeAttribute('aria-disabled');
+      els.modalCta.textContent = 'Pedir por WhatsApp';
+    } else {
+      els.modalCta.className = 'btn btn-disabled';
+      els.modalCta.removeAttribute('href');
+      els.modalCta.setAttribute('aria-disabled', 'true');
+      els.modalCta.textContent = isOut ? 'Agotado' : 'WhatsApp no disponible';
+    }
+  };
+
+  renderVariantSelectors(els.modalVariants, product, selectedVariant, (nextVariant) => {
+    selectedVariant = nextVariant;
+    setDatasetVariant(els.modal, selectedVariant);
+    syncModalCta();
+    window.dispatchEvent(
+      new CustomEvent('catalog:variant-changed', {
+        detail: { surface: 'modal', productId: String(product.id) }
+      })
+    );
+  });
+
+  syncModalCta();
 
   if (els.modal) {
     els.modal.dataset.productId = String(product.id);
@@ -333,18 +424,36 @@ function renderFeaturedDrop(visibleProducts) {
     els.featuredSavings.hidden = true;
   }
 
-  if (featured.status !== 'out_of_stock' && business.whatsapp_phone) {
-    els.featuredCta.className = 'btn btn-whatsapp';
-    els.featuredCta.href = buildWhatsAppHref(
-      business.whatsapp_phone,
-      buildProductWhatsAppMessage(featured, formattedPrice)
+  let selectedVariant = getDefaultVariantSelection(featured);
+  setDatasetVariant(els.featuredDrop, selectedVariant);
+
+  const syncFeaturedCta = () => {
+    if (featured.status !== 'out_of_stock' && business.whatsapp_phone) {
+      els.featuredCta.className = 'btn btn-whatsapp';
+      els.featuredCta.href = buildWhatsAppHref(
+        business.whatsapp_phone,
+        buildProductWhatsAppMessage(featured, formattedPrice, selectedVariant)
+      );
+      els.featuredCta.removeAttribute('aria-disabled');
+    } else {
+      els.featuredCta.className = 'btn btn-disabled';
+      els.featuredCta.removeAttribute('href');
+      els.featuredCta.setAttribute('aria-disabled', 'true');
+    }
+  };
+
+  renderVariantSelectors(els.featuredVariants, featured, selectedVariant, (nextVariant) => {
+    selectedVariant = nextVariant;
+    setDatasetVariant(els.featuredDrop, selectedVariant);
+    syncFeaturedCta();
+    window.dispatchEvent(
+      new CustomEvent('catalog:variant-changed', {
+        detail: { surface: 'featured', productId: String(featured.id) }
+      })
     );
-    els.featuredCta.removeAttribute('aria-disabled');
-  } else {
-    els.featuredCta.className = 'btn btn-disabled';
-    els.featuredCta.removeAttribute('href');
-    els.featuredCta.setAttribute('aria-disabled', 'true');
-  }
+  });
+
+  syncFeaturedCta();
 
   els.featuredInspect.onclick = () => openProductModal(featured, business);
   els.featuredDrop.hidden = false;
@@ -452,6 +561,14 @@ function createProductCard(product, business, index) {
     body.appendChild(desc);
   }
 
+  const hasOptions = Array.isArray(product.options) && product.options.length > 0;
+  if (hasOptions) {
+    const hint = document.createElement('p');
+    hint.className = 'product-options-hint';
+    hint.textContent = `Opciones: ${product.options.map((g) => g.label).join(' · ')}`;
+    body.appendChild(hint);
+  }
+
   const pricing = document.createElement('div');
   pricing.className = 'product-pricing';
 
@@ -480,7 +597,15 @@ function createProductCard(product, business, index) {
   actions.appendChild(inspectBtn);
 
   const canOrder = !isOutOfStock && Boolean(business.whatsapp_phone);
-  if (canOrder) {
+  if (canOrder && hasOptions) {
+    const chooseBtn = document.createElement('button');
+    chooseBtn.type = 'button';
+    chooseBtn.className = 'btn btn-whatsapp btn-compact';
+    chooseBtn.textContent = 'Elegir opciones';
+    chooseBtn.setAttribute('aria-label', `Elegir opciones para ${product.name}`);
+    chooseBtn.addEventListener('click', () => openProductModal(product, business));
+    actions.appendChild(chooseBtn);
+  } else if (canOrder) {
     const link = document.createElement('a');
     link.className = 'btn btn-whatsapp btn-compact';
     link.href = buildWhatsAppHref(business.whatsapp_phone, buildProductWhatsAppMessage(product, formattedPrice));

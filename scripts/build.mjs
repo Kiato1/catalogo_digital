@@ -45,7 +45,8 @@ const PUBLIC_PRODUCT_FIELDS = [
   'compare_at_price_cents',
   'image_url',
   'status',
-  'is_featured'
+  'is_featured',
+  'options'
 ];
 
 /**
